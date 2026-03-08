@@ -1,7 +1,7 @@
-<img src="data/com.github.johnfactotum.Foliate.svg" align="left" style="margin-right:8px"> 
+<img src="data/io.github.fastrizwaan.ePubReader.svg" align="left" style="margin-right:8px"> 
 <br><br>
 
-# Foliate
+# ePubReader
 
 Read books in style.
 
@@ -18,7 +18,7 @@ Read books in style.
 
 #### Optional Dependencies
 
-To enable auto-hyphenation, you will need to install hyphenation rules, e.g., `hyphen-en` for English, `hyphen-fr` for French, etc. (which strictly speaking are optional dependencies for WebkitGTK, not Foliate itself).
+To enable auto-hyphenation, you will need to install hyphenation rules, e.g., `hyphen-en` for English, `hyphen-fr` for French, etc. (which strictly speaking are optional dependencies for WebkitGTK, not ePubReader itself).
 
 For text-to-speech support, install `speech-dispatcher` and output modules such as `espeak-ng`.
 
@@ -29,10 +29,10 @@ If installed, `tracker` (>= 3; `gir1.2-tracker-3.0` in Debian-based distros) and
 The repo uses git submodules. Before running or installing, make sure you clone the whole thing with `--recurse-submodules`:
 
 ```
-git clone --recurse-submodules https://github.com/johnfactotum/foliate.git 
+git clone --recurse-submodules https://github.com/fastrizwaan/epubreader.git 
 ```
 
-Or download the tarball (the `.tar.xz` file) from the [Releases](https://github.com/johnfactotum/foliate/releases) page.
+Or download the tarball (the `.tar.xz` file) from the [Releases](https://github.com/fastrizwaan/epubreader/releases) page.
 
 ### Run without Building or Installing
 
@@ -42,7 +42,7 @@ It's possible to run directly from the source tree without building or installin
 gjs -m src/main.js
 ```
 
-This can be useful if you just want to quickly try out Foliate or test a change.
+This can be useful if you just want to quickly try out ePubReader or test a change.
 
 But note that this will run it without using GSettings, so settings will not be saved. To solve this, you can compile the schema by running
 
@@ -89,21 +89,21 @@ ninja -C build install
 You can then run it with
 
 ```
-GSETTINGS_SCHEMA_DIR=run/share/glib-2.0/schemas ./run/bin/foliate
+GSETTINGS_SCHEMA_DIR=run/share/glib-2.0/schemas ./run/bin/epubreader
 ```
 
 ### Flatpak
 
-Foliate is available on [Flathub](https://flathub.org/apps/details/com.github.johnfactotum.Foliate).
+ePubReader is available on [Flathub](https://flathub.org/apps/details/io.github.fastrizwaan.ePubReader).
 
 For developement with Flatpak, use [GNOME Builder](https://wiki.gnome.org/Apps/Builder) to open and run the project.
 
 ### Snap
 
-Foliate is available on the [Snap Store](https://snapcraft.io/foliate). To install:
+ePubReader is available on the [Snap Store](https://snapcraft.io/epubreader). To install:
 
 ```
-sudo snap install foliate
+sudo snap install epubreader
 ```
 
 ## Screenshots
@@ -126,7 +126,7 @@ This program is free software: you can redistribute it and/or modify it under th
 
 The following JavaScript libraries are bundled in this software:
 
-- [foliate-js](https://github.com/johnfactotum/foliate-js), which is MIT licensed.
+- [foliate-js](https://github.com/fastrizwaan/epubreader-js), which is MIT licensed.
 - [zip.js](https://github.com/gildas-lormeau/zip.js), which is licensed under the BSD-3-Clause license.
 - [fflate](https://github.com/101arrowz/fflate), which is MIT licensed.
 - [PDF.js](https://github.com/mozilla/pdf.js), which is licensed under Apache License 2.0.

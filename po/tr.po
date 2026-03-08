@@ -1,13 +1,13 @@
 # Turkish translation of Foliate.
 # Copyright (C) 2020-2022 Foliate's COPYRIGHT HOLDER
-# This file is distributed under the same license as the com.github.johnfactotum.Foliate package.
+# This file is distributed under the same license as the io.github.fastrizwaan.ePubReader package.
 #
 # Sabri Ünal <libreajans@gmail.com>, 2022.
 # Emin Tufan Çetin <etcetin@gmail.com>, 2020, 2025.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: com.github.johnfactotum.Foliate\n"
+"Project-Id-Version: io.github.fastrizwaan.ePubReader\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-11-28 11:04+0800\n"
 "PO-Revision-Date: 2025-03-12 08:00+0300\n"
@@ -125,8 +125,8 @@ msgstr "İptal"
 msgid "E-Book Files"
 msgstr "E-Kitap Dosyaları"
 
-#: src/app.js:399 data/com.github.johnfactotum.Foliate.desktop.in:6
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:7
+#: src/app.js:399 data/io.github.fastrizwaan.ePubReader.desktop.in:6
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:7
 msgid "Read e-books in style"
 msgstr "E-kitapları şık biçimde okuyun"
 
@@ -508,8 +508,8 @@ msgid "URL"
 msgstr "URL"
 
 #. Translators: Do NOT translate! The is the application name!
-#: src/main.js:28 data/com.github.johnfactotum.Foliate.desktop.in:4
-msgid "Foliate"
+#: src/main.js:28 data/io.github.fastrizwaan.ePubReader.desktop.in:4
+msgid "ePubReader"
 msgstr "Foliate"
 
 #: src/selection-tools.js:33
@@ -659,7 +659,7 @@ msgid "Import Annotations…"
 msgstr "Notları İçe Aktar…"
 
 #: src/ui/book-viewer.ui:37 src/ui/library.ui:42
-msgid "About Foliate"
+msgid "About ePubReader"
 msgstr "Foliate Hakkında"
 
 #: src/ui/book-viewer.ui:45
@@ -821,7 +821,7 @@ msgid "Format"
 msgstr "Biçim"
 
 #: src/ui/export-dialog.ui:29
-msgid "Choose “JSON” if you plan on importing annotations back to Foliate"
+msgid "Choose “JSON” if you plan on importing annotations back to ePubReader"
 msgstr "Notları Foliate’e içe aktarmayı planlıyorsanız “JSON” biçimini seçin"
 
 #: src/ui/export-dialog.ui:33
@@ -1105,18 +1105,18 @@ msgstr "Davranış"
 msgid "Reduce Animation"
 msgstr "Canlandırmayı Azalt"
 
-#: data/com.github.johnfactotum.Foliate.desktop.in:5
+#: data/io.github.fastrizwaan.ePubReader.desktop.in:5
 msgid "E-Book Viewer"
 msgstr "E-Kitap Görüntüleyici"
 
 #. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/com.github.johnfactotum.Foliate.desktop.in:14
+#: data/io.github.fastrizwaan.ePubReader.desktop.in:14
 msgid "Ebook;Book;EPUB;Viewer;Reader;"
 msgstr "Ekitap;Kitap;EPUB;Görüntüleyici;Okuyucu;E-kitap;"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:10
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:10
 msgid ""
-"Discover a new chapter in reading with Foliate, the modern e-book reader "
+"Discover a new chapter in reading with ePubReader, the modern e-book reader "
 "tailored for GNOME. Immerse yourself in a distraction-free interface, with "
 "customization features designed to match your unique preferences."
 msgstr ""
@@ -1124,81 +1124,81 @@ msgstr ""
 "bir sayfa açın. Özel tercihlerinize uyacak şekilde tasarlanmış özelleştirme "
 "özellikleriyle, dikkat dağıtmayan bir arayüze kendinizi kaptırın."
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:11
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:11
 msgid "Features include:"
 msgstr "Özellikleri şunlardır:"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:13
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:13
 msgid "Open EPUB, Mobipocket, Kindle, FB2, CBZ, and PDF files"
 msgstr "EPUB, Mobipocket, Kindle, FB2, CBZ ve PDF dosyalarını açın"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:14
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:14
 msgid "Paginated mode and scrolled mode"
 msgstr "Sayfalandırılmış kip ve kaydırmalı kip"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:15
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:15
 msgid "Customize font and line-spacing"
 msgstr "Yazı tipini ve satır aralığını özelleştirme"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:16
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:16
 msgid "Light, sepia, dark, and invert mode"
 msgstr "Açık, sepya, koyu ve ters çevirme kipleri"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:17
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:17
 msgid "Reading progress slider with chapter marks"
 msgstr "Bölüm imli okuma ilerleme kaydırıcısı"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:18
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:18
 msgid "Bookmarks and annotations"
 msgstr "Yer imleri ve notlar"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:19
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:19
 msgid "Find in book"
 msgstr "Kitapta bul"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:20
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:20
 msgid "Quick dictionary lookup"
 msgstr "Hızlı sözlük araması"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:55
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:55
 msgid "Fixed end of chapter cut off when chapter starts with page break"
 msgstr "Bölüm sayfa sonuyla başladığında bölümün sonu kesimi sorunu giderildi"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:56
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:56
 msgid "Fixed incorrect text wrapping in tables"
 msgstr "Tablolardaki geçersiz metin kaydırma sorunu giderildi"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:57
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:57
 msgid "Fixed a performance issue with OPDS catalogs"
 msgstr "OPDS kataloglarındaki bir başarım sorunu giderildi"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:64
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:64
 msgid "Added support for OPDS catalogs, now with support for OPDS 2.0"
 msgstr "OPDS kataloglarına destek eklendi, şimdi OPDS 2.0 desteği ile"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:65
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:65
 msgid "Added option to override publisher font"
 msgstr "Yayıncı yazı tipini geçersiz kılacak seçenek eklendi"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:66
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:66
 msgid "Added option to reduce animation"
 msgstr "Canlandırmaları azaltacak seçenek eklendi"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:67
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:67
 msgid "Added support for JPEG XL in CBZ"
 msgstr "CBZ içine JPEG XL desteği eklendi"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:68
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:68
 msgid "Fixed getting file from Tracker in Flatpak"
 msgstr "Flatpak’te Tracker’dan dosya alma sorunu giderildi"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:69
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:69
 msgid "Fixed parsing of non-year-only first-century and BCE dates"
 msgstr "İlk yüzyıl ve MÖ tarihlerin ayrıştırmasındaki sorun giderildi"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:76
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:76
 msgid ""
-"Foliate has been rewritten from scratch with a new e-book rendering library "
+"ePubReader has been rewritten from scratch with a new e-book rendering library "
 "and the latest platform libraries, GTK 4 and Libadwaita, with refreshed UI "
 "and improved performance."
 msgstr ""

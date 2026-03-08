@@ -8,7 +8,7 @@ import { SSIPClient } from './speech.js'
 const ssip = new SSIPClient()
 
 GObject.registerClass({
-    GTypeName: 'FoliateTTSBox',
+    GTypeName: 'EpubReaderTTSBox',
     Template: pkg.moduleuri('ui/tts-box.ui'),
     Signals: {
         'init': { return_type: GObject.TYPE_JSOBJECT },
@@ -125,7 +125,7 @@ GObject.registerClass({
 
 
 GObject.registerClass({
-    GTypeName: 'FoliateMediaOverlayBox',
+    GTypeName: 'EpubReaderMediaOverlayBox',
     Template: pkg.moduleuri('ui/media-overlay-box.ui'),
     Properties: utils.makeParams({
         'rate': 'double',

@@ -65,7 +65,7 @@ export const readFile = (file, defaultValue = '') => {
 export const readJSONFile = file => JSON.parse(readFile(file, '{}'))
 
 export const JSONStorage = GObject.registerClass({
-    GTypeName: 'FoliateStorage',
+    GTypeName: 'EpubReaderStorage',
     Signals: {
         'modified': {},
         'externally-modified': {},

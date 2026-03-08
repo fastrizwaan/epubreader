@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?><interface>
-<template class="FoliateBookImage" parent="GtkOverlay">
+<template class="EpubReaderBookImage" parent="GtkOverlay">
   <child>
     <object class="GtkFrame">
       <property name="valign">end</property>

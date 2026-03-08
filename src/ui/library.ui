@@ -39,12 +39,12 @@
     </item>
     -->
     <item>
-      <attribute name="label" translatable="yes">About Foliate</attribute>
+      <attribute name="label" translatable="yes">About EpubReader</attribute>
       <attribute name="action">app.about</attribute>
     </item>
   </section>
 </menu>
-<template class="FoliateLibrary" parent="GtkBox">
+<template class="EpubReaderLibrary" parent="GtkBox">
   <property name="orientation">vertical</property>
   <child>
     <object class="AdwBreakpointBin" id="breakpoint-bin">
@@ -137,7 +137,7 @@
                     </object>
                   </child>
                   <child>
-                    <object class="FoliateLibraryView" id="books-view">
+                    <object class="EpubReaderLibraryView" id="books-view">
                     </object>
                   </child>
                 </object>
@@ -186,7 +186,7 @@
                     </object>
                   </child>
                   <child>
-                    <object class="FoliateOPDSView" id="opds-view">
+                    <object class="EpubReaderOPDSView" id="opds-view">
                     </object>
                   </child>
                 </object>

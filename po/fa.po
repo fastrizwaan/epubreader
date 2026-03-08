@@ -1,12 +1,12 @@
-# Farsi translations for com.github.johnfactotum.Foliate package.
-# Copyright (C) 2020 THE com.github.johnfactotum.Foliate'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the com.github.johnfactotum.Foliate package.
+# Farsi translations for io.github.fastrizwaan.ePubReader package.
+# Copyright (C) 2020 THE io.github.fastrizwaan.ePubReader'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the io.github.fastrizwaan.ePubReader package.
 # Meysam Pour Ganji <p.g.meysam@gmail.com>, 2023.
 # Danial Behzadi <dani.behzi@ubuntu.com>, 2024.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: com.github.johnfactotum.Foliate\n"
+"Project-Id-Version: io.github.fastrizwaan.ePubReader\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-11-28 11:04+0800\n"
 "PO-Revision-Date: 2024-12-28 13:22+0330\n"
@@ -125,8 +125,8 @@ msgstr "لغو"
 msgid "E-Book Files"
 msgstr "سندهای رایاکتاب"
 
-#: src/app.js:399 data/com.github.johnfactotum.Foliate.desktop.in:6
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:7
+#: src/app.js:399 data/io.github.fastrizwaan.ePubReader.desktop.in:6
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:7
 msgid "Read e-books in style"
 msgstr "خوانش رایاکتاب در سبک"
 
@@ -506,8 +506,8 @@ msgid "URL"
 msgstr "نشانی"
 
 #. Translators: Do NOT translate! The is the application name!
-#: src/main.js:28 data/com.github.johnfactotum.Foliate.desktop.in:4
-msgid "Foliate"
+#: src/main.js:28 data/io.github.fastrizwaan.ePubReader.desktop.in:4
+msgid "ePubReader"
 msgstr "برگه"
 
 #: src/selection-tools.js:33
@@ -655,7 +655,7 @@ msgid "Import Annotations…"
 msgstr "درون‌ریزی یادداشت‌ها…"
 
 #: src/ui/book-viewer.ui:37 src/ui/library.ui:42
-msgid "About Foliate"
+msgid "About ePubReader"
 msgstr "دربارهٔ برگه"
 
 #: src/ui/book-viewer.ui:45
@@ -815,7 +815,7 @@ msgid "Format"
 msgstr "قالب"
 
 #: src/ui/export-dialog.ui:29
-msgid "Choose “JSON” if you plan on importing annotations back to Foliate"
+msgid "Choose “JSON” if you plan on importing annotations back to ePubReader"
 msgstr ""
 "اگر می‌خواهید یادداشت‌ها را در برگه درون‌ریزی کنید، گزینهٔ \"JSON\" را انتخاب کنید"
 
@@ -1099,18 +1099,18 @@ msgstr "رفتار"
 msgid "Reduce Animation"
 msgstr "پویانمایی کاسته"
 
-#: data/com.github.johnfactotum.Foliate.desktop.in:5
+#: data/io.github.fastrizwaan.ePubReader.desktop.in:5
 msgid "E-Book Viewer"
 msgstr "بیننده رایاکتاب"
 
 #. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/com.github.johnfactotum.Foliate.desktop.in:14
+#: data/io.github.fastrizwaan.ePubReader.desktop.in:14
 msgid "Ebook;Book;EPUB;Viewer;Reader;"
 msgstr "رایاکتاب;کتاب;EPUB;بیننده;خواننده;"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:10
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:10
 msgid ""
-"Discover a new chapter in reading with Foliate, the modern e-book reader tailored "
+"Discover a new chapter in reading with ePubReader, the modern e-book reader tailored "
 "for GNOME. Immerse yourself in a distraction-free interface, with customization "
 "features designed to match your unique preferences."
 msgstr ""
@@ -1118,81 +1118,81 @@ msgstr ""
 "با ویژگی‌های سفارشی سازی طرّاحی شده برای تطبیق با ترجیحات منحصر به فردتان، خود را "
 "در میانایی بدون حواس‌پرتی غوطه‌ور کنید."
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:11
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:11
 msgid "Features include:"
 msgstr "ویژگی‌هایی همچون:"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:13
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:13
 msgid "Open EPUB, Mobipocket, Kindle, FB2, CBZ, and PDF files"
 msgstr "گشودن سندهای EPUB، Mobipocket، Kindle، FB2، CBZ و PDF"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:14
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:14
 msgid "Paginated mode and scrolled mode"
 msgstr "حالت صفحهٔ و حالت پیوسته"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:15
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:15
 msgid "Customize font and line-spacing"
 msgstr "سفارشی‌سازی قلم و فاصله‌گذاری خط"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:16
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:16
 msgid "Light, sepia, dark, and invert mode"
 msgstr "روشن، قرمزقهوه‌ای، تاریک و حالت برعکس"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:17
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:17
 msgid "Reading progress slider with chapter marks"
 msgstr "لغزندهٔ پیشرفت خواندن با نشانه‌های فصل"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:18
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:18
 msgid "Bookmarks and annotations"
 msgstr "نشانک‌ها و یادداشت‌ها"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:19
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:19
 msgid "Find in book"
 msgstr "یافتن در کتاب"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:20
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:20
 msgid "Quick dictionary lookup"
 msgstr "جست‌وجوی سریع واژه‌نامه"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:55
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:55
 msgid "Fixed end of chapter cut off when chapter starts with page break"
 msgstr "درست کردن بریدن پایان فصل هنگام آغاز فصل با شکستن صفحه"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:56
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:56
 msgid "Fixed incorrect text wrapping in tables"
 msgstr "درست کردن شکاندن نادرست متن در جدول‌ها"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:57
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:57
 msgid "Fixed a performance issue with OPDS catalogs"
 msgstr "درست کردن مشکل کارایی کالانماهای OPDS"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:64
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:64
 msgid "Added support for OPDS catalogs, now with support for OPDS 2.0"
 msgstr "افزودن پشتیبانی از کالانماهای OPDS با نگارش ۲٫۰"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:65
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:65
 msgid "Added option to override publisher font"
 msgstr "افزودن گزینه برای پایمالی قلم ناشر"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:66
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:66
 msgid "Added option to reduce animation"
 msgstr "افزودن گزینه برای کاستن پویانمایی"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:67
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:67
 msgid "Added support for JPEG XL in CBZ"
 msgstr "افزودن پشتیبانی JPEG XL در CBZ"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:68
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:68
 msgid "Fixed getting file from Tracker in Flatpak"
 msgstr "درست کردن گرفتن پرونده از ردیاب در فلت‌پک"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:69
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:69
 msgid "Fixed parsing of non-year-only first-century and BCE dates"
 msgstr "درست کردن تجزیهٔ تاریخ‌های BCE و non-year-only first-century"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:76
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:76
 msgid ""
-"Foliate has been rewritten from scratch with a new e-book rendering library and "
+"ePubReader has been rewritten from scratch with a new e-book rendering library and "
 "the latest platform libraries, GTK 4 and Libadwaita, with refreshed UI and "
 "improved performance."
 msgstr ""

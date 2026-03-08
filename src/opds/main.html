@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src foliate-opds:; style-src 'unsafe-inline'; img-src *; connect-src *; frame-src 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src epubreader-opds:; style-src 'unsafe-inline'; img-src *; connect-src *; frame-src 'self';">
 <style>
 :not(:defined) > * {
     display: none;
@@ -84,16 +84,16 @@ button.raised:active, button.raised[aria-expanded="true"] {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
 }
-.split-button foliate-menubutton > button {
+.split-button epubreader-menubutton > button {
     padding: 9px;
     border-start-start-radius: 0;
     border-end-start-radius: 0;
     border-inline-start: 1px solid color-mix(in hsl, currentColor, transparent 75%);
 }
-foliate-menubutton {
+epubreader-menubutton {
     display: flex;
 }
-foliate-menu {
+epubreader-menu {
     position: absolute;
     inset-block-start: 100%;
     inset-inline-end: 0;
@@ -108,7 +108,7 @@ foliate-menu {
     visibility: hidden;
     padding: 6px;
 }
-foliate-menu:not([hidden]) {
+epubreader-menu:not([hidden]) {
     visibility: visible;
 }
 button[role="menuitem"] {
@@ -447,11 +447,11 @@ opds-pub-full > [slot="actions"] > * {
 /* if first button is "sample", highlight last button */
 opds-pub-full > [slot="actions"]:has([data-rel$="sample"]:first-child) > button:not([data-rel$="sample"]):not(:has(~ :not([data-rel$="sample"]))),
 opds-pub-full > [slot="actions"]:has([data-rel$="sample"]:first-child) > :not([data-rel$="sample"]):not(:has(~ :not([data-rel$="sample"]))) > button,
-opds-pub-full > [slot="actions"]:has([data-rel$="sample"]:first-child) > :not([data-rel$="sample"]):not(:has(~ :not([data-rel$="sample"]))) > foliate-menubutton > button,
+opds-pub-full > [slot="actions"]:has([data-rel$="sample"]:first-child) > :not([data-rel$="sample"]):not(:has(~ :not([data-rel$="sample"]))) > epubreader-menubutton > button,
 /* otherwise, highlight first button */
 opds-pub-full > [slot="actions"]:not(:has([data-rel$="sample"]:first-child)) > button:first-child,
 opds-pub-full > [slot="actions"]:not(:has([data-rel$="sample"]:first-child)) > *:first-child > button,
-opds-pub-full > [slot="actions"]:not(:has([data-rel$="sample"]:first-child)) > *:first-child > foliate-menubutton > button {
+opds-pub-full > [slot="actions"]:not(:has([data-rel$="sample"]:first-child)) > *:first-child > epubreader-menubutton > button {
     color: highlighttext;
     --shade: highlight;
     --raised: color-mix(in srgb, var(--shade), highlighttext 10%);
@@ -652,43 +652,43 @@ opds-pub-full > [slot="actions"]:not(:has([data-rel$="sample"]:first-child)) > *
     <iframe sandbox></iframe>
     <slot name="details"></slot>
 </template>
-<foliate-stack id="stack">
-    <foliate-scrolled id="loading">
-        <foliate-center>
+<epubreader-stack id="stack">
+    <epubreader-scrolled id="loading">
+        <epubreader-center>
             <svg width="48" height="48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M24 8A 16 16 0 0 0 24 40"></path>
             </svg>
             <h1></h1>
-        </foliate-center>
-    </foliate-scrolled>
-    <foliate-scrolled id="error">
-        <foliate-center>
+        </epubreader-center>
+    </epubreader-scrolled>
+    <epubreader-scrolled id="error">
+        <epubreader-center>
             <h1></h1>
             <p></p>
             <hr style="visibility: hidden">
             <button class="raised pill"></button>
-        </foliate-center>
-    </foliate-scrolled>
-    <foliate-scrolled id="feed">
+        </epubreader-center>
+    </epubreader-scrolled>
+    <epubreader-scrolled id="feed">
         <article>
             <hgroup>
                 <h1></h1>
                 <p></p>
             </hgroup>
-            <a href="#nav"><foliate-symbolic src="/icons/hicolor/scalable/actions/funnel-symbolic.svg"></foliate-symbolic></a>
+            <a href="#nav"><epubreader-symbolic src="/icons/hicolor/scalable/actions/funnel-symbolic.svg"></epubreader-symbolic></a>
             <main></main>
-            <foliate-scrolled id="nav" role="navigation"></foliate-scrolled>
+            <epubreader-scrolled id="nav" role="navigation"></epubreader-scrolled>
         </article>
-    </foliate-scrolled>
-    <foliate-scrolled id="entry"></foliate-scrolled>
-    <foliate-scrolled id="search">
-        <foliate-center>
+    </epubreader-scrolled>
+    <epubreader-scrolled id="entry"></epubreader-scrolled>
+    <epubreader-scrolled id="search">
+        <epubreader-center>
             <h1></h1>
             <p></p>
             <form>
                 <div id="search-params"></div>
                 <button class="raised pill"></button>
             </form>
-        </foliate-center>
-    </foliate-scrolled>
-</foliate-stack>
+        </epubreader-center>
+    </epubreader-scrolled>
+</epubreader-stack>

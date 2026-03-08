@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?><interface>
-<template class="FoliateAnnotationRow" parent="GtkBox">
+<template class="EpubReaderAnnotationRow" parent="GtkBox">
     <property name="orientation">vertical</property>
     <property name="valign">center</property>
     <property name="spacing">9</property>
@@ -15,7 +15,7 @@
       <object class="GtkBox" id="box">
         <property name="spacing">12</property>
         <child>
-          <object class="FoliateAnnotationColorImage" id="color">
+          <object class="EpubReaderAnnotationColorImage" id="color">
             <property name="valign">center</property>
           </object>
         </child>
@@ -57,7 +57,7 @@
         </child>
         <child>
           <object class="GtkButton" id="button">
-            <property name="visible" bind-source="FoliateAnnotationRow" bind-property="editable"/>
+            <property name="visible" bind-source="EpubReaderAnnotationRow" bind-property="editable"/>
             <property name="valign">center</property>
             <property name="icon-name">user-trash-symbolic</property>
             <property name="tooltip-text" translatable="yes">Delete</property>

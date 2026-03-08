@@ -46,7 +46,7 @@
     </item>
   </section>
 </menu>
-<template class="FoliateSelectionPopover" parent="GtkPopoverMenu">
+<template class="EpubReaderSelectionPopover" parent="GtkPopoverMenu">
   <property name="menu-model">selection-menu</property>
 </template>
 </interface>

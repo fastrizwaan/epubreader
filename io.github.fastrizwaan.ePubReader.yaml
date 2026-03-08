@@ -1,0 +1,21 @@
+app-id: io.github.fastrizwaan.ePubReader
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: epubreader
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=fallback-x11
+  - --device=dri
+  - --socket=wayland
+  - --filesystem=host
+  - --filesystem=xdg-run/speech-dispatcher:ro
+  - --add-policy=Tracker3.dbus:org.freedesktop.Tracker3.Miner.Files=tracker:Documents
+
+modules:
+  - name: epubreader
+    buildsystem: meson
+    sources:
+      - type: dir
+        path: .

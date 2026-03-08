@@ -1,13 +1,13 @@
-# Simplified Chinese translations for com.github.johnfactotum.Foliate package.
+# Simplified Chinese translations for io.github.fastrizwaan.ePubReader package.
 # Copyright (C) 2019 THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the com.github.johnfactotum.Foliate package.
+# This file is distributed under the same license as the io.github.fastrizwaan.ePubReader package.
 # 王滋涵 Zephyr Wang <wi24rd@fedoraproject.org>, 2020.
 # Tranquilo Chan <cdh4227@foxmail.com>, 2020-2021.
 # lumingzh <lumingzh@qq.com>, 2023-2025.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: com.github.johnfactotum.Foliate\n"
+"Project-Id-Version: io.github.fastrizwaan.ePubReader\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-11-28 11:04+0800\n"
 "PO-Revision-Date: 2025-04-04 10:17+0800\n"
@@ -125,8 +125,8 @@ msgstr "取消"
 msgid "E-Book Files"
 msgstr "电子书文件"
 
-#: src/app.js:399 data/com.github.johnfactotum.Foliate.desktop.in:6
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:7
+#: src/app.js:399 data/io.github.fastrizwaan.ePubReader.desktop.in:6
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:7
 msgid "Read e-books in style"
 msgstr "别具风格地阅读电子书"
 
@@ -506,8 +506,8 @@ msgid "URL"
 msgstr "网址"
 
 #. Translators: Do NOT translate! The is the application name!
-#: src/main.js:28 data/com.github.johnfactotum.Foliate.desktop.in:4
-msgid "Foliate"
+#: src/main.js:28 data/io.github.fastrizwaan.ePubReader.desktop.in:4
+msgid "ePubReader"
 msgstr "Foliate"
 
 #: src/selection-tools.js:33
@@ -655,7 +655,7 @@ msgid "Import Annotations…"
 msgstr "导入笔记…"
 
 #: src/ui/book-viewer.ui:37 src/ui/library.ui:42
-msgid "About Foliate"
+msgid "About ePubReader"
 msgstr "关于 Foliate"
 
 #: src/ui/book-viewer.ui:45
@@ -815,7 +815,7 @@ msgid "Format"
 msgstr "格式"
 
 #: src/ui/export-dialog.ui:29
-msgid "Choose “JSON” if you plan on importing annotations back to Foliate"
+msgid "Choose “JSON” if you plan on importing annotations back to ePubReader"
 msgstr "如果您计划将笔记导回 Foliate 请选择“JSON”"
 
 #: src/ui/export-dialog.ui:33
@@ -1099,99 +1099,99 @@ msgstr "行为"
 msgid "Reduce Animation"
 msgstr "减少动画"
 
-#: data/com.github.johnfactotum.Foliate.desktop.in:5
+#: data/io.github.fastrizwaan.ePubReader.desktop.in:5
 msgid "E-Book Viewer"
 msgstr "电子书查看器"
 
 #. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/com.github.johnfactotum.Foliate.desktop.in:14
+#: data/io.github.fastrizwaan.ePubReader.desktop.in:14
 msgid "Ebook;Book;EPUB;Viewer;Reader;"
 msgstr "Ebook;Book;EPUB;Viewer;Reader;电子书;图书;书籍;查看器;阅读器;"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:10
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:10
 msgid ""
-"Discover a new chapter in reading with Foliate, the modern e-book reader "
+"Discover a new chapter in reading with ePubReader, the modern e-book reader "
 "tailored for GNOME. Immerse yourself in a distraction-free interface, with "
 "customization features designed to match your unique preferences."
 msgstr ""
 "使用 Foliate 这一为 GNOME 量身定做的现代电子书阅读器在阅读中发现新的篇章。通"
 "过设计为匹配您独特首选项的自定义特性，将您自己沉浸在无干扰的界面中。"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:11
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:11
 msgid "Features include:"
 msgstr "特性包括："
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:13
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:13
 msgid "Open EPUB, Mobipocket, Kindle, FB2, CBZ, and PDF files"
 msgstr "打开 EPUB、Mobipocket、Kindle、FB2、CBZ 和 PDF 文件"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:14
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:14
 msgid "Paginated mode and scrolled mode"
 msgstr "分页模式和滚动模式"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:15
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:15
 msgid "Customize font and line-spacing"
 msgstr "自定义字体和行间距"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:16
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:16
 msgid "Light, sepia, dark, and invert mode"
 msgstr "亮色、褐色、暗色和反转模式"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:17
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:17
 msgid "Reading progress slider with chapter marks"
 msgstr "带有章节标记的阅读进度滑动条"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:18
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:18
 msgid "Bookmarks and annotations"
 msgstr "书签和笔记"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:19
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:19
 msgid "Find in book"
 msgstr "书籍中查找"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:20
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:20
 msgid "Quick dictionary lookup"
 msgstr "快速的词典查询"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:55
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:55
 msgid "Fixed end of chapter cut off when chapter starts with page break"
 msgstr "修复了章节以分页符起始时误判为章节末尾而截断内容的问题"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:56
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:56
 msgid "Fixed incorrect text wrapping in tables"
 msgstr "修复了表格中文本未正确折行的问题"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:57
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:57
 msgid "Fixed a performance issue with OPDS catalogs"
 msgstr "修复了 OPDS 书目的性能问题"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:64
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:64
 msgid "Added support for OPDS catalogs, now with support for OPDS 2.0"
 msgstr "添加了对 OPDS 2.0 与 OPDS 书目的支持"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:65
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:65
 msgid "Added option to override publisher font"
 msgstr "添加了覆盖出版商字体的选项"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:66
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:66
 msgid "Added option to reduce animation"
 msgstr "添加了减少动画的选项"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:67
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:67
 msgid "Added support for JPEG XL in CBZ"
 msgstr "添加了对 CBZ 中 JPEG XL 的支持"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:68
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:68
 msgid "Fixed getting file from Tracker in Flatpak"
 msgstr "修复了 Flatpak 中从 Tracker 获取文件的问题"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:69
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:69
 msgid "Fixed parsing of non-year-only first-century and BCE dates"
 msgstr "修复了对非纯年份公元一世纪和公元前日期的解析问题"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:76
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:76
 msgid ""
-"Foliate has been rewritten from scratch with a new e-book rendering library "
+"ePubReader has been rewritten from scratch with a new e-book rendering library "
 "and the latest platform libraries, GTK 4 and Libadwaita, with refreshed UI "
 "and improved performance."
 msgstr ""

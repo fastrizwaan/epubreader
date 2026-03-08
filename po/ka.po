@@ -1,11 +1,11 @@
-# Georgian translation for com.github.johnfactotum.Foliate.
-# Copyright (C) 2026 com.github.johnfactotum.Foliate's authors
-# This file is distributed under the same license as the com.github.johnfactotum.Foliate package.
+# Georgian translation for io.github.fastrizwaan.ePubReader.
+# Copyright (C) 2026 io.github.fastrizwaan.ePubReader's authors
+# This file is distributed under the same license as the io.github.fastrizwaan.ePubReader package.
 # Ekaterine Papava <papava.e@gtu.ge>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: com.github.johnfactotum.Foliate\n"
+"Project-Id-Version: io.github.fastrizwaan.ePubReader\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-11-28 11:04+0800\n"
 "PO-Revision-Date: 2026-01-20 18:41+0100\n"
@@ -124,8 +124,8 @@ msgstr "გაუქმება"
 msgid "E-Book Files"
 msgstr "ელწიგნის ფაილები"
 
-#: src/app.js:399 data/com.github.johnfactotum.Foliate.desktop.in:6
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:7
+#: src/app.js:399 data/io.github.fastrizwaan.ePubReader.desktop.in:6
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:7
 msgid "Read e-books in style"
 msgstr "წაიკითხეთ ელწიგნები სტილით"
 
@@ -503,8 +503,8 @@ msgid "URL"
 msgstr "URL"
 
 #. Translators: Do NOT translate! The is the application name!
-#: src/main.js:28 data/com.github.johnfactotum.Foliate.desktop.in:4
-msgid "Foliate"
+#: src/main.js:28 data/io.github.fastrizwaan.ePubReader.desktop.in:4
+msgid "ePubReader"
 msgstr "Foliate"
 
 #: src/selection-tools.js:33
@@ -653,7 +653,7 @@ msgid "Import Annotations…"
 msgstr "ანოტაციების შემოტანა…"
 
 #: src/ui/book-viewer.ui:37 src/ui/library.ui:42
-msgid "About Foliate"
+msgid "About ePubReader"
 msgstr "Foliate-ის შესახებ"
 
 #: src/ui/book-viewer.ui:45
@@ -813,7 +813,7 @@ msgid "Format"
 msgstr "ფორმატი"
 
 #: src/ui/export-dialog.ui:29
-msgid "Choose “JSON” if you plan on importing annotations back to Foliate"
+msgid "Choose “JSON” if you plan on importing annotations back to ePubReader"
 msgstr "აირჩიეთ \"JSON\", თუ აპირებთ, ანოტაციები ისევ შემოიტანოთ Foliate-ში"
 
 #: src/ui/export-dialog.ui:33
@@ -1102,18 +1102,18 @@ msgstr "ქცევა"
 msgid "Reduce Animation"
 msgstr "ანიმაციის შემცირება"
 
-#: data/com.github.johnfactotum.Foliate.desktop.in:5
+#: data/io.github.fastrizwaan.ePubReader.desktop.in:5
 msgid "E-Book Viewer"
 msgstr "ელწიგნის დამთვალიერებელი"
 
 #. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/com.github.johnfactotum.Foliate.desktop.in:14
+#: data/io.github.fastrizwaan.ePubReader.desktop.in:14
 msgid "Ebook;Book;EPUB;Viewer;Reader;"
 msgstr "Ebook;Book;EPUB;Viewer;Reader;ელწიგნი;წიგნი;წამკითხველი;"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:10
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:10
 msgid ""
-"Discover a new chapter in reading with Foliate, the modern e-book reader "
+"Discover a new chapter in reading with ePubReader, the modern e-book reader "
 "tailored for GNOME. Immerse yourself in a distraction-free interface, with "
 "customization features designed to match your unique preferences."
 msgstr ""
@@ -1122,81 +1122,81 @@ msgstr ""
 "წიგნის კითხვაში ყველაფრის, რაც ყურადღებას გიფანტავთ, გარეშე, ფუნქციებით, "
 "რომლებსაც ინტერფეისის თქვენ უნიკალურ მოთხოვნებზე მორგება შეუძლიათ."
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:11
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:11
 msgid "Features include:"
 msgstr "ფუნქციები შეიცავს:"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:13
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:13
 msgid "Open EPUB, Mobipocket, Kindle, FB2, CBZ, and PDF files"
 msgstr "გახსენით EPUB, Mobipocket, Kindle, FB2, CBZ და PDF ფაილები"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:14
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:14
 msgid "Paginated mode and scrolled mode"
 msgstr "გვერდებად წარმოდგენის რეჟიმი და გადახვევადი რეჟიმი"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:15
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:15
 msgid "Customize font and line-spacing"
 msgstr "მოირგეთ ფონტი და ხაზებს შორის დაშორება"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:16
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:16
 msgid "Light, sepia, dark, and invert mode"
 msgstr "ღია, სეპია, მუქი და ინვერსიული რეჟიმები"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:17
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:17
 msgid "Reading progress slider with chapter marks"
 msgstr "კითხვის მიმდინარეობის ჩოჩია თავის ნიშნებით"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:18
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:18
 msgid "Bookmarks and annotations"
 msgstr "სანიშნეები და ანოტაციები"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:19
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:19
 msgid "Find in book"
 msgstr "წიგნში ძებნა"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:20
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:20
 msgid "Quick dictionary lookup"
 msgstr "სწრაფი ძებნა ლექსიკონში"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:55
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:55
 msgid "Fixed end of chapter cut off when chapter starts with page break"
 msgstr "გასწორდა თავის ბოლოს წაკვეთა, როცა თავი გვერდის გადატანით იწყება"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:56
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:56
 msgid "Fixed incorrect text wrapping in tables"
 msgstr "გასწორდა არასწორი ტექსტის გადატანა ცხრილებში"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:57
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:57
 msgid "Fixed a performance issue with OPDS catalogs"
 msgstr "გასწორდა წარმადობის პრობლემა OPDS კატალოგებთან"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:64
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:64
 msgid "Added support for OPDS catalogs, now with support for OPDS 2.0"
 msgstr "დაემატა OPDS კატალოგების მხარდაჭერა. ახლა OPDS 2.0-ის მხარდაჭერით"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:65
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:65
 msgid "Added option to override publisher font"
 msgstr "დაემატა გამომცემლის ფონტის გადაფარვა"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:66
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:66
 msgid "Added option to reduce animation"
 msgstr "დაემატა პარამეტრი ანიმაციების შესამცირებლად"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:67
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:67
 msgid "Added support for JPEG XL in CBZ"
 msgstr "დაემატა JPEG XL ფორმატის მხარდაჭერა CBZ-ში"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:68
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:68
 msgid "Fixed getting file from Tracker in Flatpak"
 msgstr "გასწორდა ფაილის Tracker-ით მიღება Flatpak-ში"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:69
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:69
 msgid "Fixed parsing of non-year-only first-century and BCE dates"
 msgstr "გასწორდა არაა-წელი-არამედ-ჯერ-საუკუნე და ქრისტეშობამდე თარიღები"
 
-#: data/com.github.johnfactotum.Foliate.metainfo.xml.in:76
+#: data/io.github.fastrizwaan.ePubReader.metainfo.xml.in:76
 msgid ""
-"Foliate has been rewritten from scratch with a new e-book rendering library "
+"ePubReader has been rewritten from scratch with a new e-book rendering library "
 "and the latest platform libraries, GTK 4 and Libadwaita, with refreshed UI "
 "and improved performance."
 msgstr ""

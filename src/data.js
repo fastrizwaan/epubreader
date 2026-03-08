@@ -123,7 +123,9 @@ class BookDataStore {
     }
     delete(view) {
         const key = this.#keys.get(view)
+        if (!key) return
         const views = this.#views.get(key)
+        if (!views) return
         views.delete(view)
         if (!views.size) {
             this.#map.delete(key)

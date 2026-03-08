@@ -32,7 +32,7 @@
       <attribute name="action">viewer.help-overlay</attribute>
     </item>
     <item>
-      <attribute name="label" translatable="yes">About Foliate</attribute>
+      <attribute name="label" translatable="yes">About EpubReader</attribute>
       <attribute name="action">app.about</attribute>
     </item>
   </section>
@@ -108,7 +108,7 @@
   </section>
 </menu>
 
-<template class="FoliateBookViewer" parent="GtkOverlay">
+<template class="EpubReaderBookViewer" parent="GtkOverlay">
   <child type="overlay">
     <object class="AdwToolbarView" id="top-overlay-box">
       <property name="vexpand">True</property>
@@ -235,7 +235,7 @@
                     <object class="GtkToggleButton" id="pin-button">
                       <property name="icon-name">pin-symbolic</property>
                       <property name="tooltip-text" translatable="yes">Pin Sidebar</property>
-                      <property name="active" bind-source="FoliateBookViewer" bind-property="fold-sidebar" bind-flags="sync-create|bidirectional|invert-boolean"/>
+                      <property name="active" bind-source="EpubReaderBookViewer" bind-property="fold-sidebar" bind-flags="sync-create|bidirectional|invert-boolean"/>
                       <style><class name="circular"/><class name="raised"/><class name="small-button"/></style>
                     </object>
                   </child>
@@ -363,7 +363,7 @@
                                         <object class="GtkScrolledWindow">
                                           <property name="vexpand">True</property>
                                           <child>
-                                            <object class="FoliateTOCView" id="toc-view">
+                                            <object class="EpubReaderTOCView" id="toc-view">
                                               <style><class name="navigation-sidebar"/></style>
                                             </object>
                                           </child>
@@ -404,7 +404,7 @@
                                                 <object class="GtkScrolledWindow">
                                                   <property name="vexpand">true</property>
                                                   <child>
-                                                    <object class="FoliateAnnotationView" id="annotation-view">
+                                                    <object class="EpubReaderAnnotationView" id="annotation-view">
                                                       <property name="editable">True</property>
                                                       <property name="single-click-activate">True</property>
                                                       <style><class name="card-sidebar"/></style>
@@ -457,7 +457,7 @@
 	                                          <object class="GtkScrolledWindow">
 	                                            <property name="vexpand">true</property>
 	                                            <child>
-	                                              <object class="FoliateBookmarkView" id="bookmark-view">
+	                                              <object class="EpubReaderBookmarkView" id="bookmark-view">
 	                                                <property name="single-click-activate">True</property>
 	                                                <style><class name="navigation-sidebar"/></style>
 	                                              </object>
@@ -496,7 +496,7 @@
                       <property name="child">
                         <object class="GtkScrolledWindow">
                           <child>
-                            <object class="FoliateSearchView" id="search-view">
+                            <object class="EpubReaderSearchView" id="search-view">
                               <property name="entry">search-entry</property>
                               <style><class name="navigation-sidebar"/></style>
                             </object>
@@ -512,7 +512,7 @@
         </object>
       </child>
       <child type="content">
-        <object class="FoliateBookView" id="view">
+        <object class="EpubReaderBookView" id="view">
           <property name="width-request">360</property>
           <property name="hexpand">True</property>
           <child type="overlay">
@@ -643,7 +643,7 @@
                     <object class="GtkSeparator"/>
                   </child>
                   <child>
-                    <object class="FoliateNavBar" id="navbar"/>
+                    <object class="EpubReaderNavBar" id="navbar"/>
                   </child>
                 </object>
               </child>

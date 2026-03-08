@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
-<template class="FoliateMediaOverlayBox" parent="GtkBox">
+<template class="EpubReaderMediaOverlayBox" parent="GtkBox">
   <property name="orientation">vertical</property>
   <property name="spacing">9</property>
   <child>

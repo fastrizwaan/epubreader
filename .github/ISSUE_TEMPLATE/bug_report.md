@@ -24,7 +24,7 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **Version:**
- - Foliate version:
+ - ePubReader version:
  - OS/Distribution and version: [e.g. Ubuntu 18.04]
  - Desktop environment: [e.g. GNOME 3.36]
  - Installation method: [e.g. Flatpak]

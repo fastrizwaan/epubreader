@@ -12,7 +12,7 @@
       </item>
     </section>
   </menu>
-  <template class="FoliateImageViewer" parent="GtkBox">
+  <template class="EpubReaderImageViewer" parent="GtkBox">
     <property name="orientation">vertical</property>
     <child>
       <object class="GtkHeaderBar">

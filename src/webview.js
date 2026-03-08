@@ -3,6 +3,11 @@ import GLib from 'gi://GLib'
 import Gio from 'gi://Gio'
 import WebKit from 'gi://WebKit'
 
+// Store the current book file path for serving via URI scheme
+// This bypasses WebKit sandbox restrictions where select_files() gives size=0
+let _currentBookPath = null
+export const setCurrentBookPath = path => { _currentBookPath = path }
+
 const registerScheme = (name, callback) =>
     WebKit.WebContext.get_default().register_uri_scheme(name, req => {
         try {
@@ -18,6 +23,15 @@ const registerPaths = (name, dirs) => registerScheme(name, req => {
     const path = pkg.MESON
         ? req.get_path().replace(/(?<=\/icons)\/hicolor(?=\/scalable\/)/, '')
         : req.get_path()
+
+    // Serve the current book file via /book path
+    if (name === 'epubreader' && path === '/book' && _currentBookPath) {
+        const file = Gio.File.new_for_path(_currentBookPath)
+        const mime = _currentBookPath.endsWith('.epub') ? 'application/epub+zip' : 'application/octet-stream'
+        req.finish(file.read(null), -1, mime)
+        return
+    }
+
     if (dirs.every(dir => !path.startsWith(dir))) throw new Error()
     const mime = path.endsWith('.js') || path.endsWith('.mjs') ? 'application/javascript'
         : path.endsWith('.svg') ? 'image/svg+xml' : 'text/html'
@@ -25,9 +39,9 @@ const registerPaths = (name, dirs) => registerScheme(name, req => {
     req.finish(file.read(null), -1, mime)
 })
 
-registerPaths('foliate', ['/reader/', '/foliate-js/'])
-registerPaths('foliate-opds', ['/opds/', '/foliate-js/', '/icons/', '/common/'])
-registerPaths('foliate-selection-tool', ['/selection-tools/', '/icons/', '/common/'])
+registerPaths('epubreader', ['/reader/', '/foliate-js/'])
+registerPaths('epubreader-opds', ['/opds/', '/foliate-js/', '/icons/', '/common/'])
+registerPaths('epubreader-selection-tool', ['/selection-tools/', '/icons/', '/common/'])
 
 /*
 `.run_javascript()` is hard to use if you're running an async function. You have
@@ -63,7 +77,7 @@ const pass = obj => typeof obj === 'undefined' ? ''
 const makeHandlerStr = name => `globalThis.webkit.messageHandlers["${name}"]`
 
 export const WebView = GObject.registerClass({
-    GTypeName: 'FoliateWebView',
+    GTypeName: 'EpubReaderWebView',
 }, class extends WebKit.WebView {
     #promises = new PromiseStore()
     #handlerName = pkg.name + '.' + makeToken()
@@ -117,7 +131,7 @@ export const WebView = GObject.registerClass({
                 JSON.stringify({ token: "${token}", ok: false, payload:
                     e?.message + '\\n' + e?.stack + '\\n' + \`${func}\` })))`
         const promise = this.#promises.make(token)
-        this.evaluate_javascript(script, -1, null, null, null, () => {})
+        this.evaluate_javascript(script, -1, null, null, null, () => { })
         return promise
     }
     // call generator, get async generator object

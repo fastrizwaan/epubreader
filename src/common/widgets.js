@@ -1,4 +1,4 @@
-customElements.define('foliate-symbolic', class extends HTMLElement {
+customElements.define('epubreader-symbolic', class extends HTMLElement {
     static observedAttributes = ['src']
     #root = this.attachShadow({ mode: 'closed' })
     #sheet = new CSSStyleSheet()
@@ -22,7 +22,7 @@ customElements.define('foliate-symbolic', class extends HTMLElement {
     }
 })
 
-customElements.define('foliate-scrolled', class extends HTMLElement {
+customElements.define('epubreader-scrolled', class extends HTMLElement {
     #root = this.attachShadow({ mode: 'closed' })
     constructor() {
         super()
@@ -52,7 +52,7 @@ customElements.define('foliate-scrolled', class extends HTMLElement {
     }
 })
 
-customElements.define('foliate-center', class extends HTMLElement {
+customElements.define('epubreader-center', class extends HTMLElement {
     #root = this.attachShadow({ mode: 'closed' })
     constructor() {
         super()
@@ -76,7 +76,7 @@ customElements.define('foliate-center', class extends HTMLElement {
     }
 })
 
-customElements.define('foliate-stack', class extends HTMLElement {
+customElements.define('epubreader-stack', class extends HTMLElement {
     #root = this.attachShadow({ mode: 'closed' })
     constructor() {
         super()
@@ -97,7 +97,7 @@ customElements.define('foliate-stack', class extends HTMLElement {
     }
 })
 
-customElements.define('foliate-menu', class extends HTMLElement {
+customElements.define('epubreader-menu', class extends HTMLElement {
     #root = this.attachShadow({ mode: 'closed' })
     #internals = this.attachInternals()
     #items = []
@@ -150,7 +150,7 @@ customElements.define('foliate-menu', class extends HTMLElement {
     }
 })
 
-customElements.define('foliate-menubutton', class extends HTMLElement {
+customElements.define('epubreader-menubutton', class extends HTMLElement {
     #root = this.attachShadow({ mode: 'open' })
     #button
     #menu

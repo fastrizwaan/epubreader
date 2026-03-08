@@ -26,7 +26,7 @@
             <child>
               <object class="AdwComboRow" id="format-combo">
                 <property name="title" translatable="yes">Format</property>
-                <property name="subtitle" translatable="yes">Choose “JSON” if you plan on importing annotations back to Foliate</property>
+                <property name="subtitle" translatable="yes">Choose “JSON” if you plan on importing annotations back to EpubReader</property>
                 <property name="model">
                   <object class="GtkStringList">
                     <items>

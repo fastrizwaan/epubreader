@@ -6,7 +6,7 @@ import * as utils from './utils.js'
 
 // TODO: figure out how to use Gdk.Texture
 export const ImageViewer = GObject.registerClass({
-    GTypeName: 'FoliateImageViewer',
+    GTypeName: 'EpubReaderImageViewer',
     Template: pkg.moduleuri('ui/image-viewer.ui'),
     InternalChildren: ['scrolled', 'image'],
     Properties: utils.makeParams({

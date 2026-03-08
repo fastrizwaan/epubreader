@@ -10,7 +10,7 @@ import { gettext as _ } from 'gettext'
 
 import * as utils from './utils.js'
 import * as format from './format.js'
-import { WebView } from './webview.js'
+import { WebView, setCurrentBookPath } from './webview.js'
 
 import './toc.js'
 import './search.js'
@@ -45,7 +45,7 @@ const uiText = {
 const userStylesheet = utils.readFile(Gio.File.new_for_path(
     pkg.configpath('user-stylesheet.css')))
 
-const ViewSettings = utils.makeDataClass('FoliateViewSettings', {
+const ViewSettings = utils.makeDataClass('EpubReaderViewSettings', {
     'brightness': 'double',
     'line-height': 'double',
     'justify': 'boolean',
@@ -62,7 +62,7 @@ const ViewSettings = utils.makeDataClass('FoliateViewSettings', {
     'override-font': 'boolean',
 })
 
-const FontSettings = utils.makeDataClass('FoliateFontSettings', {
+const FontSettings = utils.makeDataClass('EpubReaderFontSettings', {
     'serif': 'string',
     'sans-serif': 'string',
     'monospace': 'string',
@@ -74,7 +74,7 @@ const FontSettings = utils.makeDataClass('FoliateFontSettings', {
 const getFamily = str => Pango.FontDescription.from_string(str).get_family()
 
 const ViewPreferencesWindow = GObject.registerClass({
-    GTypeName: 'FoliateViewPreferencesWindow',
+    GTypeName: 'EpubReaderViewPreferencesWindow',
     Template: pkg.moduleuri('ui/view-preferences-window.ui'),
     Properties: utils.makeParams({
         'font-settings': 'object',
@@ -144,7 +144,7 @@ const ViewPreferencesWindow = GObject.registerClass({
 })
 
 GObject.registerClass({
-    GTypeName: 'FoliateBookView',
+    GTypeName: 'EpubReaderBookView',
     Signals: {
         'book-ready': { param_types: [GObject.TYPE_JSOBJECT] },
         'book-error': { param_types: [GObject.TYPE_JSOBJECT] },
@@ -179,8 +179,11 @@ GObject.registerClass({
             autoplay: WebKit.AutoplayPolicy.ALLOW,
         }),
     }), {
-        'run-file-chooser': (_, req) =>
-            (req.select_files([encodeURI(this.#path)]), true),
+        'run-file-chooser': (_, req) => {
+            const uri = GLib.filename_to_uri(this.#path, null)
+            req.select_files([uri])
+            return true
+        },
         'context-menu': this.#contextMenu.bind(this),
     })
     #bookReady = false
@@ -212,7 +215,7 @@ GObject.registerClass({
             this.emit('show-selection', payload))
         this.#webView.registerHandler('viewer', payload => {
             if (payload.type === 'ready') {
-                this.#exec('init', { uiText })
+                this.#exec('init', { uiText, bookPath: this.#path })
                 initSelection()
             }
             else if (payload.type === 'pinch-zoom') this.#pinchFactor = payload.scale
@@ -243,8 +246,8 @@ GObject.registerClass({
             'scroll-begin': () => isDiscrete = false,
             'scroll': (_, dx, dy) => {
                 if (this.#pinchFactor > 1
-                || this.viewSettings.scrolled
-                || this.#dialogOpened) return false
+                    || this.viewSettings.scrolled
+                    || this.#dialogOpened) return false
                 if (isDiscrete) scrollPageAsync(dx, dy)
                 else {
                     dxLast = dx
@@ -266,11 +269,11 @@ GObject.registerClass({
         const gestureBack = new Gtk.GestureClick()
         gestureForward.set_button(9)
         gestureBack.set_button(8)
-        this.#webView.add_controller(utils.connect(gestureForward,{
-	    'pressed': () => this.#exec('reader.view.history.forward'),
+        this.#webView.add_controller(utils.connect(gestureForward, {
+            'pressed': () => this.#exec('reader.view.history.forward'),
         }))
-        this.#webView.add_controller(utils.connect(gestureBack,{
-	    'pressed': () => this.#exec('reader.view.history.back'),
+        this.#webView.add_controller(utils.connect(gestureBack, {
+            'pressed': () => this.#exec('reader.view.history.back'),
         }))
 
         const applyStyle = () => this.#applyStyle().catch(e => console.error(e))
@@ -343,7 +346,8 @@ GObject.registerClass({
     open(file) {
         this.#bookReady = false
         if (file) this.#path = file.get_path()
-        this.#webView.loadURI('foliate:///reader/reader.html')
+        setCurrentBookPath(this.#path)
+        this.#webView.loadURI('epubreader:///reader/reader.html')
             .catch(e => console.error(e))
     }
     reload() {
@@ -438,8 +442,8 @@ const makeIdentifier = file => {
         // for compatibility with previous versions
         const bytes = stream.read_bytes(10000000, null)
         const md5 = GLib.compute_checksum_for_bytes(GLib.ChecksumType.MD5, bytes)
-        return `foliate:${md5}`
-    } catch(e) {
+        return `epubreader:${md5}`
+    } catch (e) {
         console.warn(e)
         return null
     }
@@ -456,7 +460,7 @@ export const importFiles = files => {
         }),
     }), {
         'run-file-chooser': (_, req) =>
-            (req.select_files([encodeURI(currentFile.get_path())]), true),
+            (req.select_files([GLib.filename_to_uri(currentFile.get_path(), null)]), true),
     })
     const save = async book => {
         book.metadata.identifier ||= makeIdentifier(currentFile)
@@ -471,7 +475,8 @@ export const importFiles = files => {
     }
     const open = async file => {
         currentFile = file
-        await webView.exec('loadFile')
+        setCurrentBookPath(file.get_path())
+        await webView.exec('loadBook', file.get_path())
         await new Promise((resolve, reject) => {
             resolveFile = resolve
             rejectFile = reject
@@ -495,14 +500,14 @@ export const importFiles = files => {
             else if (payload.type === 'book-ready')
                 save(payload.book).then(resolveFile).catch(rejectFile)
         })
-        webView.loadURI('foliate:///reader/reader.html').catch(reject)
+        webView.loadURI('epubreader:///reader/reader.html').catch(reject)
     }).finally(() => {
         webView.run_dispose()
     })
 }
 
 export const BookViewer = GObject.registerClass({
-    GTypeName: 'FoliateBookViewer',
+    GTypeName: 'EpubReaderBookViewer',
     Template: pkg.moduleuri('ui/book-viewer.ui'),
     Properties: utils.makeParams({
         'fold-sidebar': 'boolean',
@@ -662,7 +667,8 @@ export const BookViewer = GObject.registerClass({
                 pos === Gtk.EntryIconPosition.SECONDARY ? entry.text = '' : null,
         })
         this._search_entry.add_controller(utils.addShortcuts({
-            'Escape': () => this._search_bar.search_mode_enabled = false }))
+            'Escape': () => this._search_bar.search_mode_enabled = false
+        }))
 
         // navigation
         this._toc_view.connect('go-to-href', (_, href) => {
@@ -782,7 +788,7 @@ export const BookViewer = GObject.registerClass({
     #onError({ id, message, stack }) {
         const desc = id === 'not-found' ? _('File not found')
             : id === 'unsupported-type' ? _('File type not supported')
-            : _('An error occurred')
+                : _('An error occurred')
         this._error_page.description = desc
         if (message) {
             this._error_page_details.label =
@@ -870,8 +876,10 @@ export const BookViewer = GObject.registerClass({
         this.root.add_toast(utils.connect(new Adw.Toast({
             title: _('Annotation deleted'),
             button_label: _('Undo'),
-        }), { 'button-clicked': () =>
-            this.#data.addAnnotation(annotation) }))
+        }), {
+            'button-clicked': () =>
+                this.#data.addAnnotation(annotation)
+        }))
     }
     #showSelection({ type, value, text, content, lang, pos: { point, dir } }) {
         if (type === 'annotation') return new Promise(resolve => {
@@ -1016,8 +1024,8 @@ export const BookViewer = GObject.registerClass({
     }
     #toggleSidebarContent(name) {
         if (this._flap.show_sidebar
-        && this._search_bar.search_mode_enabled === false
-        && this._contents_stack.visible_child_name === name)
+            && this._search_bar.search_mode_enabled === false
+            && this._contents_stack.visible_child_name === name)
             this._flap.show_sidebar = false
         else {
             this._search_bar.search_mode_enabled = false
@@ -1072,8 +1080,10 @@ export const BookViewer = GObject.registerClass({
         this._navbar.tts_box.kill()
         this._view.viewSettings.unbindSettings()
         this._view.fontSettings.unbindSettings()
-        utils.disconnectWith(this, this.#data.annotations)
-        utils.disconnectWith(this, this.#data.bookmarks)
+        if (this.#data) {
+            utils.disconnectWith(this, this.#data.annotations)
+            utils.disconnectWith(this, this.#data.bookmarks)
+        }
         dataStore.delete(this._view)
 
         // it seems that it's necessary to explicitly destroy web view

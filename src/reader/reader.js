@@ -413,8 +413,10 @@ class Reader {
                     emit({ type: 'selection', action, text, html }))
                     break
                 case 'copy-citation':
-                    emit({ type: 'selection', action, text, value,
-                        ...this.view.getProgressOf(index, range) })
+                    emit({
+                        type: 'selection', action, text, value,
+                        ...this.view.getProgressOf(index, range)
+                    })
                     break
                 case 'highlight':
                     this.#showAnnotation({ index, range, value, pos })
@@ -477,7 +479,7 @@ class Reader {
     }
 
     // wrap these renderer methods
-    // because `FoliateWebView.exec()` can only pass one argument
+    // because `EpubReaderWebView.exec()` can only pass one argument
     scrollBy([x, y]) {
         return this.view.renderer.scrollBy?.(x, y)
     }
@@ -513,7 +515,7 @@ const open = async (file, Reader) => {
 
 globalThis.loadFile = () => document.getElementById('file-input').click()
 
-globalThis.init = ({ uiText }) => {
+globalThis.init = ({ uiText, bookPath }) => {
     globalThis.uiText = uiText
 
     format.loc = (a, b) => printf(uiText.loc, [a, b])
@@ -523,9 +525,36 @@ globalThis.init = ({ uiText }) => {
 
     footnoteDialog.querySelector('[value="close"]').innerText = uiText.close
 
-    document.getElementById('file-input').onchange = e => open(e.target.files[0], Reader)
+    document.getElementById('file-input').onchange = e => {
+        const f = e.target.files[0]
+        open(f, Reader)
+            .catch(({ message, stack }) => emit({ type: 'book-error', message, stack }))
+    }
+
+    if (bookPath) {
+        // Fetch book via URI scheme to bypass WebKit sandbox restrictions
+        const name = bookPath.split('/').pop()
+        fetch('epubreader:///book')
+            .then(res => res.blob())
+            .then(blob => {
+                const file = new File([blob], name)
+                return open(file, Reader)
+            })
+            .catch(({ message, stack }) => emit({ type: 'book-error', message, stack }))
+    } else {
+        globalThis.loadFile()
+    }
+}
+
+globalThis.loadBook = bookPath => {
+    const name = bookPath.split('/').pop()
+    fetch('epubreader:///book')
+        .then(res => res.blob())
+        .then(blob => {
+            const file = new File([blob], name)
+            return open(file, Reader)
+        })
         .catch(({ message, stack }) => emit({ type: 'book-error', message, stack }))
-    globalThis.loadFile()
 }
 
 globalThis.initImport = () => {

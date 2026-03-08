@@ -7,12 +7,12 @@ import * as utils from './utils.js'
 import * as CFI from './foliate-js/epubcfi.js'
 import { vprintf, locales } from './format.js'
 
-const Bookmark = utils.makeDataClass('FoliateBookmark', {
+const Bookmark = utils.makeDataClass('EpubReaderBookmark', {
     'value': 'string',
     'label': 'string',
 })
 
-const Annotation = utils.makeDataClass('FoliateAnnotation', {
+const Annotation = utils.makeDataClass('EpubReaderAnnotation', {
     'value': 'string',
     'color': 'string',
     'text': 'string',
@@ -21,14 +21,14 @@ const Annotation = utils.makeDataClass('FoliateAnnotation', {
     'modified': 'string',
 })
 
-const AnnotationHeading = utils.makeDataClass('FoliateAnnotationHeading', {
+const AnnotationHeading = utils.makeDataClass('EpubReaderAnnotationHeading', {
     'label': 'string',
     'index': 'uint',
     'subitems': 'object',
 })
 
 const BookmarkRow = GObject.registerClass({
-    GTypeName: 'FoliateBookmarkRow',
+    GTypeName: 'EpubReaderBookmarkRow',
     Template: pkg.moduleuri('ui/bookmark-row.ui'),
     Children: ['button'],
     InternalChildren: ['label', 'value'],
@@ -47,7 +47,7 @@ const dateFormat = new Intl.DateTimeFormat(locales, {
 })
 
 const AnnotationRow = GObject.registerClass({
-    GTypeName: 'FoliateAnnotationRow',
+    GTypeName: 'EpubReaderAnnotationRow',
     Template: pkg.moduleuri('ui/annotation-row.ui'),
     Children: ['button'],
     InternalChildren: ['heading', 'box', 'color', 'text', 'sep', 'note', 'bar', 'date'],
@@ -86,7 +86,7 @@ const AnnotationRow = GObject.registerClass({
 })
 
 export const BookmarkModel = GObject.registerClass({
-    GTypeName: 'FoliateBookmarkModel',
+    GTypeName: 'EpubReaderBookmarkModel',
 }, class extends Gio.ListStore {
     add(value, label) {
         const obj = new Bookmark({ value, label })
@@ -111,7 +111,7 @@ export const BookmarkModel = GObject.registerClass({
 })
 
 GObject.registerClass({
-    GTypeName: 'FoliateBookmarkView',
+    GTypeName: 'EpubReaderBookmarkView',
     Properties: utils.makeParams({
         'dir': 'string',
         'has-items-in-view': 'boolean',
@@ -179,7 +179,7 @@ GObject.registerClass({
 })
 
 export const AnnotationModel = GObject.registerClass({
-    GTypeName: 'FoliateAnnotationModel',
+    GTypeName: 'EpubReaderAnnotationModel',
     Signals: {
         'update-annotation': { param_types: [Annotation.$gtype] },
     },
@@ -247,7 +247,7 @@ export const AnnotationModel = GObject.registerClass({
 })
 
 GObject.registerClass({
-    GTypeName: 'FoliateAnnotationView',
+    GTypeName: 'EpubReaderAnnotationView',
     Properties: utils.makeParams({
         'dir': 'string',
         'editable': 'boolean',
@@ -353,7 +353,7 @@ GObject.registerClass({
     }
 })
 
-const AnnotationColor = utils.makeDataClass('FoliateAnnotationColor', {
+const AnnotationColor = utils.makeDataClass('EpubReaderAnnotationColor', {
     'label': 'string',
     'value': 'string',
     'type': 'string',
@@ -366,7 +366,7 @@ const colorImageIcons = {
 }
 
 const AnnotationColorImage = GObject.registerClass({
-    GTypeName: 'FoliateAnnotationColorImage',
+    GTypeName: 'EpubReaderAnnotationColorImage',
 }, class extends Gtk.Stack {
     #icon = new Gtk.Image()
     #frame = new Gtk.Frame({
@@ -394,7 +394,7 @@ const AnnotationColorImage = GObject.registerClass({
 })
 
 const AnnotationColorRow = GObject.registerClass({
-    GTypeName: 'FoliateAnnotationColorRow',
+    GTypeName: 'EpubReaderAnnotationColorRow',
     Properties: utils.makeParams({
         'dropdown': 'object',
     }),
@@ -425,7 +425,7 @@ const AnnotationColorRow = GObject.registerClass({
 })
 
 GObject.registerClass({
-    GTypeName: 'FoliateAnnotationColorDropDown',
+    GTypeName: 'EpubReaderAnnotationColorDropDown',
     Signals: {
         'color-changed': { param_types: [GObject.TYPE_STRING] },
     },
@@ -504,7 +504,7 @@ GObject.registerClass({
 })
 
 export const AnnotationPopover = GObject.registerClass({
-    GTypeName: 'FoliateAnnotationPopover',
+    GTypeName: 'EpubReaderAnnotationPopover',
     Template: pkg.moduleuri('ui/annotation-popover.ui'),
     Properties: utils.makeParams({
         'annotation': 'object',
@@ -558,7 +558,7 @@ export const AnnotationPopover = GObject.registerClass({
 })
 
 const ImportDialog = GObject.registerClass({
-    GTypeName: 'FoliateImportDialog',
+    GTypeName: 'EpubReaderImportDialog',
     Template: pkg.moduleuri('ui/import-dialog.ui'),
     Children: ['annotation-view'],
     InternalChildren: ['cancel-button', 'ok-button', 'banner'],

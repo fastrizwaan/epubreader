@@ -4,14 +4,14 @@ import GLib from 'gi://GLib'
 import Pango from 'gi://Pango'
 import * as utils from './utils.js'
 
-const SearchSettings = utils.makeDataClass('FoliateSearchSettings', {
+const SearchSettings = utils.makeDataClass('EpubReaderSearchSettings', {
     'scope': 'string',
     'match-case': 'boolean',
     'match-diacritics': 'boolean',
     'match-whole-words': 'boolean',
 })
 
-const SearchResult = utils.makeDataClass('FoliateSearchResult', {
+const SearchResult = utils.makeDataClass('EpubReaderSearchResult', {
     'label': 'string',
     'cfi': 'string',
     'subitems': 'object',
@@ -23,7 +23,7 @@ const formatExcerpt = ({ pre, match, post }) => {
 }
 
 GObject.registerClass({
-    GTypeName: 'FoliateSearchView',
+    GTypeName: 'EpubReaderSearchView',
     Properties: utils.makeParams({
         'entry': 'object',
         'settings': 'object',

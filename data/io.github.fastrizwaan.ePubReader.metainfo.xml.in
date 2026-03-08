@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop">
-    <id>com.github.johnfactotum.Foliate</id>
+    <id>io.github.fastrizwaan.ePubReader</id>
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>GPL-3.0-or-later</project_license>
-    <name translate="no">Foliate</name>
+    <name translate="no">ePubReader</name>
     <summary>Read e-books in style</summary>
-    <translation type="gettext">com.github.johnfactotum.Foliate</translation>
+    <translation type="gettext">io.github.fastrizwaan.ePubReader</translation>
     <description>
-        <p>Discover a new chapter in reading with Foliate, the modern e-book reader tailored for GNOME. Immerse yourself in a distraction-free interface, with customization features designed to match your unique preferences.</p>
+        <p>Discover a new chapter in reading with ePubReader, the modern e-book reader tailored for GNOME. Immerse yourself in a distraction-free interface, with customization features designed to match your unique preferences.</p>
         <p>Features include:</p>
         <ul>
             <li>Open EPUB, Mobipocket, Kindle, FB2, CBZ, and PDF files</li>
@@ -24,33 +24,33 @@
     <developer id="io.github.johnfactotum">
         <name translate="no">John Factotum</name>
     </developer>
-    <launchable type="desktop-id">com.github.johnfactotum.Foliate.desktop</launchable>
-    <url type="homepage">https://johnfactotum.github.io/foliate/</url>
-    <url type="vcs-browser">https://github.com/johnfactotum/foliate</url>
-    <url type="bugtracker">https://github.com/johnfactotum/foliate/issues</url>
-    <url type="translate">https://github.com/johnfactotum/foliate/tree/gtk4/po</url>
-    <url type="faq">https://github.com/johnfactotum/foliate/blob/gtk4/docs/faq.md</url>
+    <launchable type="desktop-id">io.github.fastrizwaan.ePubReader.desktop</launchable>
+    <url type="homepage">https://fastrizwaan.github.io/epubreader/</url>
+    <url type="vcs-browser">https://github.com/fastrizwaan/epubreader</url>
+    <url type="bugtracker">https://github.com/fastrizwaan/epubreader/issues</url>
+    <url type="translate">https://github.com/fastrizwaan/epubreader/tree/gtk4/po</url>
+    <url type="faq">https://github.com/fastrizwaan/epubreader/blob/gtk4/docs/faq.md</url>
     <url type="donation">https://www.buymeacoffee.com/johnfactotum</url>
     <screenshots>
         <screenshot type="default">
-            <image type="source">https://raw.githubusercontent.com/johnfactotum/foliate/gtk4/data/screenshots/screenshot.png</image>
+            <image type="source">https://raw.githubusercontent.com/fastrizwaan/epubreader/gtk4/data/screenshots/screenshot.png</image>
         </screenshot>
         <screenshot>
-            <image type="source">https://raw.githubusercontent.com/johnfactotum/foliate/gtk4/data/screenshots/dark.png</image>
+            <image type="source">https://raw.githubusercontent.com/fastrizwaan/epubreader/gtk4/data/screenshots/dark.png</image>
         </screenshot>
         <screenshot>
-            <image type="source">https://raw.githubusercontent.com/johnfactotum/foliate/gtk4/data/screenshots/lookup.png</image>
+            <image type="source">https://raw.githubusercontent.com/fastrizwaan/epubreader/gtk4/data/screenshots/lookup.png</image>
         </screenshot>
         <screenshot>
-            <image type="source">https://raw.githubusercontent.com/johnfactotum/foliate/gtk4/data/screenshots/annotations.png</image>
+            <image type="source">https://raw.githubusercontent.com/fastrizwaan/epubreader/gtk4/data/screenshots/annotations.png</image>
         </screenshot>
         <screenshot>
-            <image type="source">https://raw.githubusercontent.com/johnfactotum/foliate/gtk4/data/screenshots/vertical.png</image>
+            <image type="source">https://raw.githubusercontent.com/fastrizwaan/epubreader/gtk4/data/screenshots/vertical.png</image>
         </screenshot>
     </screenshots>
     <releases>
         <release version="3.3.0" date="2025-04-01">
-            <url type="details">https://github.com/johnfactotum/foliate/releases/tag/3.3.0</url>
+            <url type="details">https://github.com/fastrizwaan/epubreader/releases/tag/3.3.0</url>
             <description>
                 <ul>
                     <li>Updated for GNOME 48</li>
@@ -61,7 +61,7 @@
             </description>
         </release>
         <release version="3.2.1" date="2024-12-20">
-            <url type="details">https://github.com/johnfactotum/foliate/releases/tag/3.2.1</url>
+            <url type="details">https://github.com/fastrizwaan/epubreader/releases/tag/3.2.1</url>
             <description>
                 <ul>
                     <li>Fixed tables not displayed in FB2 books</li>
@@ -70,13 +70,13 @@
             </description>
         </release>
         <release version="3.2.0" date="2024-11-28">
-            <url type="details">https://github.com/johnfactotum/foliate/releases/tag/3.2.0</url>
+            <url type="details">https://github.com/fastrizwaan/epubreader/releases/tag/3.2.0</url>
             <description>
                 <p>Various improvments and fixes, including a revamped translation tool, better focus handling, and better PDF rendering, now faster and no longer blurry.</p>
             </description>
         </release>
         <release version="3.1.1" date="2024-04-03">
-            <url type="details">https://github.com/johnfactotum/foliate/releases/tag/3.1.1</url>
+            <url type="details">https://github.com/fastrizwaan/epubreader/releases/tag/3.1.1</url>
             <description>
                 <ul>
                     <li>Fixed end of chapter cut off when chapter starts with page break</li>
@@ -86,7 +86,7 @@
             </description>
         </release>
         <release version="3.1.0" date="2024-01-05">
-            <url type="details">https://github.com/johnfactotum/foliate/releases/tag/3.1.0</url>
+            <url type="details">https://github.com/fastrizwaan/epubreader/releases/tag/3.1.0</url>
             <description>
                 <ul>
                     <li>Added support for OPDS catalogs, now with support for OPDS 2.0</li>
@@ -99,12 +99,12 @@
             </description>
         </release>
         <release version="3.0.1" date="2023-11-20">
-            <url type="details">https://github.com/johnfactotum/foliate/releases/tag/3.0.1</url>
+            <url type="details">https://github.com/fastrizwaan/epubreader/releases/tag/3.0.1</url>
         </release>
         <release version="3.0.0" date="2023-11-12">
-            <url type="details">https://github.com/johnfactotum/foliate/releases/tag/3.0.0</url>
+            <url type="details">https://github.com/fastrizwaan/epubreader/releases/tag/3.0.0</url>
             <description>
-                <p>Foliate has been rewritten from scratch with a new e-book rendering library and the latest platform libraries, GTK 4 and Libadwaita, with refreshed UI and improved performance.</p>
+                <p>ePubReader has been rewritten from scratch with a new e-book rendering library and the latest platform libraries, GTK 4 and Libadwaita, with refreshed UI and improved performance.</p>
             </description>
         </release>
     </releases>

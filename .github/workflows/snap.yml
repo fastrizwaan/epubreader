@@ -1,4 +1,4 @@
-name: Build test Foliate Snap
+name: Build test ePubReader Snap
 on:
   push:
     branches:
@@ -12,7 +12,7 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - name: Change Source
-      run: yq 'del(.parts.foliate.source-tag) | .parts.foliate.source = "."' snapcraft.yaml
+      run: yq 'del(.parts.epubreader.source-tag) | .parts.epubreader.source = "."' snapcraft.yaml
     - uses: canonical/action-build@v1
       id: snapcraft
     - uses: actions/upload-artifact@v4

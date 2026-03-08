@@ -1,6 +1,6 @@
-name: foliate
+name: epubreader
 grade: stable
-adopt-info: foliate
+adopt-info: epubreader
 license: GPL-3.0+
 base: core24
 confinement: strict
@@ -13,18 +13,18 @@ layout:
   /usr/lib/$CRAFT_ARCH_TRIPLET/webkitgtk-6.0:
     bind: $SNAP/webkitgtk-platform/usr/lib/$CRAFT_ARCH_TRIPLET/webkitgtk-6.0
 slots:
-  foliate:
+  epubreader:
     interface: dbus
     bus: session
-    name: com.github.johnfactotum.Foliate
+    name: io.github.fastrizwaan.ePubReader
 plugs:
   webkitgtk-6-gnome-2404:
     interface: content
     target: $SNAP/webkitgtk-platform
     default-provider: webkitgtk-6-gnome-2404
 apps:
-  foliate:
-    command: usr/bin/foliate
+  epubreader:
+    command: usr/bin/epubreader
     extensions:
       - gnome
     plugs:
@@ -34,32 +34,32 @@ apps:
       - network-status
       - unity7
       - audio-playback
-    desktop: usr/share/applications/com.github.johnfactotum.Foliate.desktop
-    common-id: com.github.johnfactotum.Foliate
+    desktop: usr/share/applications/io.github.fastrizwaan.ePubReader.desktop
+    common-id: io.github.fastrizwaan.ePubReader
     environment:
       SPEECHD_ADDRESS: "unix_socket:/run/user/$SNAP_UID/speech-dispatcher/speechd.sock"
       LD_LIBRARY_PATH: $SNAP/webkitgtk-platform/usr/lib:$SNAP/webkitgtk-platform/usr/lib/$CRAFT_ARCH_TRIPLET:$LD_LIBRARY_PATH
       GI_TYPELIB_PATH: $SNAP/gnome-platform/usr/lib/$CRAFT_ARCH_TRIPLET/girepository-1.0:$SNAP/gnome-platform/usr/lib/$CRAFT_ARCH_TRIPLET/gjs/girepository-1.0:$SNAP/webkitgtk-platform/usr/lib/$CRAFT_ARCH_TRIPLET/girepository-1.0
 parts:
-  foliate:
+  epubreader:
     plugin: meson
-    source: https://github.com/johnfactotum/foliate.git
+    source: https://github.com/fastrizwaan/epubreader.git
     source-tag: '3.3.0'
     build-environment:
       - PKG_CONFIG_PATH: /snap/webkitgtk-6-gnome-2404-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET/pkgconfig:$PKG_CONFIG_PATH
     meson-parameters:
-      - --prefix=/snap/foliate/current/usr
+      - --prefix=/snap/epubreader/current/usr
     override-pull: |
       craftctl default
-      sed -i '1c#!/snap/foliate/current/gnome-platform/usr/bin/gjs -m' src/main.js
+      sed -i '1c#!/snap/epubreader/current/gnome-platform/usr/bin/gjs -m' src/main.js
     build-packages:
       - xmlstarlet
     build-snaps:
       - webkitgtk-6-gnome-2404-sdk/latest/stable
     parse-info:
-      - usr/share/metainfo/com.github.johnfactotum.Foliate.metainfo.xml
+      - usr/share/metainfo/io.github.fastrizwaan.ePubReader.metainfo.xml
     organize:
-      snap/foliate/current/usr: usr
+      snap/epubreader/current/usr: usr
   deps:
     plugin: nil
     stage-packages:

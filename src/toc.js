@@ -3,7 +3,7 @@ import GObject from 'gi://GObject'
 import Pango from 'gi://Pango'
 import * as utils from './utils.js'
 
-const TOCItem = utils.makeDataClass('FoliateTOCItem', {
+const TOCItem = utils.makeDataClass('EpubReaderTOCItem', {
     'id': 'uint',
     'label': 'string',
     'href': 'string',
@@ -11,7 +11,7 @@ const TOCItem = utils.makeDataClass('FoliateTOCItem', {
 })
 
 GObject.registerClass({
-    GTypeName: 'FoliateTOCView',
+    GTypeName: 'EpubReaderTOCView',
     Properties: utils.makeParams({
         'dir': 'string',
     }),

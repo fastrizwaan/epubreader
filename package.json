@@ -1,20 +1,16 @@
 {
-  "name": "foliate",
-  "version": "3.1.1",
-  "description": "Read e-books in style",
+  "private": true,
+  "name": "epubreader",
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/johnfactotum/foliate.git"
+    "url": "git+https://github.com/fastrizwaan/epubreader.git"
   },
-  "author": "John Factotum",
-  "license": "GPL-3.0-or-later",
   "bugs": {
-    "url": "https://github.com/johnfactotum/foliate/issues"
+    "url": "https://github.com/fastrizwaan/epubreader/issues"
   },
-  "homepage": "https://johnfactotum.github.io/foliate/",
-  "type": "module",
-  "devDependencies": {
-    "@eslint/js": "^9.9.1",
-    "globals": "^15.9.0"
-  }
+  "homepage": "https://github.com/fastrizwaan/epubreader",
+  "license": "GPL-3.0-or-later"
 }

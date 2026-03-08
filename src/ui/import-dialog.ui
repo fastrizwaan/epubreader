@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
-  <template class="FoliateImportDialog" parent="AdwWindow">
+  <template class="EpubReaderImportDialog" parent="AdwWindow">
     <property name="modal">true</property>
     <property name="default-width">400</property>
     <property name="default-widget">ok-button</property>
@@ -17,7 +17,7 @@
             </child>
             <child type="end">
               <object class="GtkButton" id="ok-button">
-                <property name="sensitive" bind-source="FoliateImportDialog" bind-property="identifier-mismatch" bind-flags="invert-boolean"/>
+                <property name="sensitive" bind-source="EpubReaderImportDialog" bind-property="identifier-mismatch" bind-flags="invert-boolean"/>
                 <property name="label" translatable="yes">Import</property>
                 <style><class name="suggested-action"/></style>
               </object>
@@ -29,7 +29,7 @@
             <property name="orientation">vertical</property>
             <child>
               <object class="AdwBanner" id="banner">
-                <property name="revealed" bind-source="FoliateImportDialog" bind-property="identifier-mismatch"/>
+                <property name="revealed" bind-source="EpubReaderImportDialog" bind-property="identifier-mismatch"/>
                 <property name="title" translatable="yes">The identifier doesn’t match. These annotations may not be for this book.</property>
                 <property name="button-label" translatable="yes">Import Anyway</property>
               </object>
@@ -38,7 +38,7 @@
               <object class="GtkScrolledWindow">
                 <property name="propagate-natural-height">True</property>
                 <child>
-                  <object class="FoliateAnnotationView" id="annotation-view">
+                  <object class="EpubReaderAnnotationView" id="annotation-view">
                     <style><class name="card-sidebar"/><class name="flat-list"/></style>
                   </object>
                 </child>

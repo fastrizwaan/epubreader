@@ -220,14 +220,14 @@ const renderAcquisitionButton = async (rel, links, callback) => {
     button.dataset.rel = rel
     if (links.length === 1) return button
     else {
-        const menuButton = document.createElement('foliate-menubutton')
+        const menuButton = document.createElement('epubreader-menubutton')
         const menuButtonButton = document.createElement('button')
         menuButtonButton.classList.add('raised', 'pill')
         menuButton.append(menuButtonButton)
-        const icon = document.createElement('foliate-symbolic')
+        const icon = document.createElement('epubreader-symbolic')
         icon.setAttribute('src', '/icons/hicolor/scalable/actions/pan-down-symbolic.svg')
         menuButtonButton.append(icon)
-        const menu = document.createElement('foliate-menu')
+        const menu = document.createElement('epubreader-menu')
         menu.slot = 'menu'
         menuButton.append(menu)
 
@@ -429,7 +429,7 @@ const renderPublication = async (pub, baseURL) => {
     cancelButton.slot = 'cancel'
     cancelButton.title = globalThis.uiText.cancel
     item.append(cancelButton)
-    const icon = document.createElement('foliate-symbolic')
+    const icon = document.createElement('epubreader-symbolic')
     icon.setAttribute('src', '/icons/hicolor/scalable/actions/stop-sign-symbolic.svg')
     cancelButton.append(icon)
     cancelButton.addEventListener('click', () => emit({ type: 'cancel', token }))
@@ -497,7 +497,7 @@ const renderPublication = async (pub, baseURL) => {
     tags.append(...[metadata.subject ?? []].flat().map(subject => {
         const li = document.createElement('div')
         li.role = 'listitem'
-        const icon = document.createElement('foliate-symbolic')
+        const icon = document.createElement('epubreader-symbolic')
         icon.setAttribute('src', '/icons/hicolor/scalable/actions/tag-symbolic.svg')
         const a = renderLinkedObject(subject, baseURL)
         a.textContent = typeof subject === 'string' ? subject : subject.name ?? subject.code

@@ -31,7 +31,7 @@ const getGoogleTranslateLanguages = utils.memoize(() => {
 const tools = {
     'dictionary': {
         label: _('Dictionary'),
-        uri: 'foliate-selection-tool:///selection-tools/wiktionary.html',
+        uri: 'epubreader-selection-tool:///selection-tools/wiktionary.html',
         run: (__, { text, lang }) => ({
             msg: {
                 footer: _('From <a id="link">Wiktionary</a>, released under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA License</a>.'),
@@ -44,7 +44,7 @@ const tools = {
     },
     'wikipedia': {
         label: _('Wikipedia'),
-        uri: 'foliate-selection-tool:///selection-tools/wikipedia.html',
+        uri: 'epubreader-selection-tool:///selection-tools/wikipedia.html',
         run: (__, { text, lang }) => ({
             msg: {
                 footer: _('From <a id="link">Wikipedia</a>, released under the <a href="https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License">CC BY-SA License</a>.'),
@@ -57,7 +57,7 @@ const tools = {
     },
     'translate': {
         label: _('Translate'),
-        uri: 'foliate-selection-tool:///selection-tools/translate.html',
+        uri: 'epubreader-selection-tool:///selection-tools/translate.html',
         run: (popover, { text }) => {
             const [langs, defaultLang] = getGoogleTranslateLanguages()
             return {
@@ -75,7 +75,7 @@ const tools = {
 }
 
 const SelectionToolPopover = GObject.registerClass({
-    GTypeName: 'FoliateSelectionToolPopover',
+    GTypeName: 'EpubReaderSelectionToolPopover',
     Properties: utils.makeParams({
         'translate-target-language': 'string',
     }),
@@ -94,7 +94,7 @@ const SelectionToolPopover = GObject.registerClass({
                 case WebKit.PolicyDecisionType.NAVIGATION_ACTION:
                 case WebKit.PolicyDecisionType.NEW_WINDOW_ACTION: {
                     const { uri } = decision.navigation_action.get_request()
-                    if (!uri.startsWith('foliate-selection-tool:')) {
+                    if (!uri.startsWith('epubreader-selection-tool:')) {
                         decision.ignore()
                         new Gtk.UriLauncher({ uri }).launch(this.root, null, null)
                         return true
@@ -128,7 +128,7 @@ const SelectionToolPopover = GObject.registerClass({
 const getSelectionToolPopover = utils.memoize(() => new SelectionToolPopover())
 
 export const SelectionPopover = GObject.registerClass({
-    GTypeName: 'FoliateSelectionPopover',
+    GTypeName: 'EpubReaderSelectionPopover',
     Template: pkg.moduleuri('ui/selection-popover.ui'),
     Signals: {
         'show-popover': { param_types: [Gtk.Popover.$gtype] },

@@ -81,7 +81,7 @@ export class SSIPClient {
         }
         try {
             this.#connection.connect()
-            const clientName = `${GLib.get_user_name()}:foliate:tts`
+            const clientName = `${GLib.get_user_name()}:epubreader:tts`
             await this.#connection.send('SET SELF CLIENT_NAME ' + clientName)
             await this.#connection.send('SET SELF SSML_MODE on')
             await this.#connection.send('SET SELF NOTIFICATION ALL on')

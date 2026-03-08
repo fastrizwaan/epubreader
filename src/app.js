@@ -29,7 +29,7 @@ Session: ${GLib.getenv('XDG_SESSION_DESKTOP') ?? 'UNknown'} (${GLib.getenv('XDG_
 Language: ${GLib.getenv('LANG') ?? 'Unknown'}
 
 Versions:
-- Foliate ${pkg.version}
+- ePubReader ${pkg.version}
 - GJS ${getGJSVersion()}
 - GTK ${getImportVersion(Gtk)}
 - Adwaita ${getImportVersion(imports.gi.Adw)}
@@ -71,7 +71,7 @@ const makeOpenDialog = () => {
 }
 
 const ApplicationWindow = GObject.registerClass({
-    GTypeName: 'FoliateApplicationWindow',
+    GTypeName: 'EpubReaderApplicationWindow',
     Properties: utils.makeParams({
         'file': 'object',
     }),
@@ -249,7 +249,7 @@ const ApplicationWindow = GObject.registerClass({
 })
 
 export const Application = GObject.registerClass({
-    GTypeName: 'FoliateApplication',
+    GTypeName: 'EpubReaderApplication',
 }, class extends Adw.Application {
     constructor(params) {
         super(params)
@@ -455,12 +455,12 @@ export const Application = GObject.registerClass({
             // they will be shown in the "About" dialog
             translator_credits: _('translator-credits'),
             license_type: Gtk.License.GPL_3_0,
-            website: 'https://johnfactotum.github.io/foliate/',
-            issue_url: 'https://github.com/johnfactotum/foliate/issues',
-            support_url: 'https://github.com/johnfactotum/foliate/blob/gtk4/docs/faq.md',
+            website: 'https://github.com/fastrizwaan/epubreader',
+            issue_url: 'https://github.com/fastrizwaan/epubreader/issues',
+            support_url: 'https://github.com/fastrizwaan/epubreader/blob/gtk4/docs/faq.md',
             debug_info: getDebugInfo(),
         })
-        win.add_link(_('Source Code'), 'https://github.com/johnfactotum/foliate')
+        win.add_link(_('Source Code'), 'https://github.com/fastrizwaan/epubreader')
         win.add_legal_section('foliate-js', null, Gtk.License.MIT_X11, null)
         win.add_legal_section('zip.js',
             'Copyright © 2022 Gildas Lormeau',

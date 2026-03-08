@@ -7,13 +7,13 @@ import './tts.js'
 
 const ONE_HUNDRED_PERCENT_LENGTH = format.percent(1).length
 
-const Landmark = utils.makeDataClass('FoliateLandmark', {
+const Landmark = utils.makeDataClass('EpubReaderLandmark', {
     'label': 'string',
     'href': 'string',
 })
 
 GObject.registerClass({
-    GTypeName: 'FoliateLandmarkView',
+    GTypeName: 'EpubReaderLandmarkView',
     Signals: {
         'go-to-href': {
             param_types: [GObject.TYPE_STRING],
@@ -48,7 +48,7 @@ GObject.registerClass({
 })
 
 GObject.registerClass({
-    GTypeName: 'FoliatePageListDropDown',
+    GTypeName: 'EpubReaderPageListDropDown',
     Signals: {
         'go-to-href': { param_types: [GObject.TYPE_STRING] },
     },
@@ -87,7 +87,7 @@ GObject.registerClass({
 })
 
 GObject.registerClass({
-    GTypeName: 'FoliateProgressScale',
+    GTypeName: 'EpubReaderProgressScale',
     Signals: {
         'go-to-fraction': { param_types: [GObject.TYPE_DOUBLE] },
     },
@@ -118,7 +118,7 @@ GObject.registerClass({
 })
 
 GObject.registerClass({
-    GTypeName: 'FoliateNavBar',
+    GTypeName: 'EpubReaderNavBar',
     Template: pkg.moduleuri('ui/navbar.ui'),
     Children: ['tts-box', 'media-overlay-box'],
     InternalChildren: [

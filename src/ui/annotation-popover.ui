@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
-  <template class="FoliateAnnotationPopover" parent="GtkPopover">
+  <template class="EpubReaderAnnotationPopover" parent="GtkPopover">
     <child>
       <object class="GtkBox">
         <property name="orientation">vertical</property>
@@ -8,7 +8,7 @@
           <object class="GtkBox">
             <property name="spacing">6</property>
             <child>
-              <object class="FoliateAnnotationColorDropDown" id="drop-down">
+              <object class="EpubReaderAnnotationColorDropDown" id="drop-down">
                 <property name="hexpand">True</property>
                 <property name="tooltip-text" translatable="yes">Highlight Style</property>
               </object>

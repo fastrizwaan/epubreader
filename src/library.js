@@ -138,7 +138,7 @@ class URIStore {
 export const getURIStore = utils.memoize(() => new URIStore())
 
 const BookList = GObject.registerClass({
-    GTypeName: 'FoliateBookList',
+    GTypeName: 'EpubReaderBookList',
 }, class extends Gio.ListStore {
     #uriStore = getURIStore()
     #files = Array.from(listBooks(pkg.datadir) ?? [])
@@ -167,16 +167,17 @@ const BookList = GObject.registerClass({
     }
     getBookFromIdentifier(identifier) {
         const uri = this.#uriStore.get(identifier)
-        return !uri ? null : uri.startsWith('~')
+        const result = !uri ? null : uri.startsWith('~')
             ? Gio.File.new_for_path(uri.replace('~', GLib.get_home_dir()))
             : Gio.File.new_for_uri(uri)
+        return result
     }
     delete(file) {
         const name = file.get_basename()
         const cover = Gio.File.new_for_path(pkg.cachepath(name.replace('.json', '.png')))
         const id = decodeURIComponent(name.replace('.json', ''))
         this.#uriStore.delete(id)
-        for (const f of [file, cover]) try { f.delete(null) } catch {}
+        for (const f of [file, cover]) try { f.delete(null) } catch { }
         for (const [i, el] of utils.gliter(this)) if (el === file) this.remove(i)
     }
     update(path) {
@@ -200,7 +201,7 @@ const surface = new cairo.ImageSurface(cairo.Format.ARGB32, width, height)
 const defaultPixbuf = Gdk.pixbuf_get_from_surface(surface, 0, 0, width, height)
 
 GObject.registerClass({
-    GTypeName: 'FoliateBookImage',
+    GTypeName: 'EpubReaderBookImage',
     Template: pkg.moduleuri('ui/book-image.ui'),
     InternalChildren: ['image', 'generated', 'title'],
 }, class extends Gtk.Overlay {
@@ -222,7 +223,7 @@ GObject.registerClass({
 const fraction = p => !isNaN(p?.[1]) && p?.[1] > 0 ? p[0] / p[1] : null
 
 const BookItem = GObject.registerClass({
-    GTypeName: 'FoliateBookItem',
+    GTypeName: 'EpubReaderBookItem',
     Template: pkg.moduleuri('ui/book-item.ui'),
     InternalChildren: ['image', 'progress', 'title'],
     Signals: {
@@ -254,7 +255,7 @@ const BookItem = GObject.registerClass({
 })
 
 const BookRow = GObject.registerClass({
-    GTypeName: 'FoliateBookRow',
+    GTypeName: 'EpubReaderBookRow',
     Template: pkg.moduleuri('ui/book-row.ui'),
     InternalChildren: ['title', 'author', 'progress-grid', 'progress-bar', 'progress-label'],
     Signals: {
@@ -309,7 +310,7 @@ const matchString = (x, q) => typeof x === 'string'
     ? x.toLowerCase().includes(q) : false
 
 GObject.registerClass({
-    GTypeName: 'FoliateLibraryView',
+    GTypeName: 'EpubReaderLibraryView',
     Template: pkg.moduleuri('ui/library-view.ui'),
     InternalChildren: ['scrolled'],
     Properties: utils.makeParams({
@@ -387,8 +388,10 @@ GObject.registerClass({
                         .catch(e => console.warn(e))
                 },
             }),
-        }), { 'activate': (_, pos) =>
-            this.emit('activate', this.#filterModel.get_item(pos)) })
+        }), {
+            'activate': (_, pos) =>
+                this.emit('activate', this.#filterModel.get_item(pos))
+        })
         this._scrolled.child.remove_css_class('view')
     }
     showList() {
@@ -405,8 +408,10 @@ GObject.registerClass({
                         child.update(item, data)
                     },
                 }),
-            }), 'book-list'), { 'activate': (_, pos) =>
-                this.emit('activate', this.#filterModel.get_item(pos)) }),
+            }), 'book-list'), {
+                'activate': (_, pos) =>
+                    this.emit('activate', this.#filterModel.get_item(pos))
+            }),
         })
     }
     #getData(file, getCover) {
@@ -481,7 +486,7 @@ GObject.registerClass({
 })
 
 GObject.registerClass({
-    GTypeName: 'FoliateOPDSView',
+    GTypeName: 'EpubReaderOPDSView',
     Signals: {
         'state-changed': { param_types: [GObject.TYPE_JSOBJECT] },
     },
@@ -544,8 +549,8 @@ GObject.registerClass({
                     case WebKit.PolicyDecisionType.NAVIGATION_ACTION:
                     case WebKit.PolicyDecisionType.NEW_WINDOW_ACTION: {
                         const { uri } = decision.navigation_action.get_request()
-                        if (!uri.startsWith('foliate-opds:') && !uri.startsWith('blob:')
-                        && uri !== 'about:blank') {
+                        if (!uri.startsWith('epubreader-opds:') && !uri.startsWith('blob:')
+                            && uri !== 'about:blank') {
                             decision.ignore()
                             new Gtk.UriLauncher({ uri }).launch(this.root, null, null)
                             return true
@@ -586,7 +591,7 @@ GObject.registerClass({
         }
         url = url.replace(/^opds:\/\//, 'http://')
         if (!url.includes(':')) url = 'http://' + url
-        this.child.loadURI(`foliate-opds:///opds/main.html?url=${encodeURIComponent(url)}`)
+        this.child.loadURI(`epubreader-opds:///opds/main.html?url=${encodeURIComponent(url)}`)
             .then(() => this.child.grab_focus())
             .catch(e => console.error(e))
     }
@@ -650,7 +655,7 @@ GObject.registerClass({
 
 const catalogsStore = new utils.JSONStorage(pkg.datapath('catalogs'), 'catalogs', 2)
 
-const SidebarItem = utils.makeDataClass('FoliateSidebarItem', {
+const SidebarItem = utils.makeDataClass('EpubReaderSidebarItem', {
     'type': 'string',
     'icon': 'string',
     'label': 'string',
@@ -658,7 +663,7 @@ const SidebarItem = utils.makeDataClass('FoliateSidebarItem', {
 })
 
 const SidebarRow = GObject.registerClass({
-    GTypeName: 'FoliateSidebarRow',
+    GTypeName: 'EpubReaderSidebarRow',
     Properties: utils.makeParams({
         'item': 'object',
     }),
@@ -785,7 +790,7 @@ for (const catalog of catalogsStore.get('catalogs', defaultCatalogs)) {
 }
 
 export const Library = GObject.registerClass({
-    GTypeName: 'FoliateLibrary',
+    GTypeName: 'EpubReaderLibrary',
     Template: pkg.moduleuri('ui/library.ui'),
     InternalChildren: [
         'breakpoint-bin', 'split-view',
@@ -814,7 +819,7 @@ export const Library = GObject.registerClass({
                     margin_bottom: 6,
                 }), 'caption-heading', 'dim-label'))
             if (before && before.child.item.type !== 'catalog'
-            && row.child.item.type === 'catalog')
+                && row.child.item.type === 'catalog')
                 row.set_header(utils.addClass(new Gtk.Label({
                     label: _('Catalogs'),
                     xalign: 0,
@@ -861,10 +866,12 @@ export const Library = GObject.registerClass({
                     this.root.add_toast(utils.connect(new Adw.Toast({
                         title: _('Catalog removed'),
                         button_label: _('Undo'),
-                    }), { 'button-clicked': () => addCatalog({
-                        title: item.label,
-                        uri: item.value,
-                    }) }))
+                    }), {
+                        'button-clicked': () => addCatalog({
+                            title: item.label,
+                            uri: item.value,
+                        })
+                    }))
                 },
             })
             if (item.type === 'catalog') {
@@ -880,8 +887,10 @@ export const Library = GObject.registerClass({
                     },
                 }))
             }
-            return new Gtk.ListBoxRow({ child,
-                selectable: item.value !== 'add-catalog' })
+            return new Gtk.ListBoxRow({
+                child,
+                selectable: item.value !== 'add-catalog'
+            })
         })
         this._sidebar_list_box.connect('row-activated', (__, row) => {
             const { type, value } = row.child.item
@@ -921,7 +930,7 @@ export const Library = GObject.registerClass({
                 }
                 addCatalog(catalog)
 
-                for (let i = 0;; i++) {
+                for (let i = 0; ; i++) {
                     const row = this._sidebar_list_box.get_row_at_index(i)
                     if (!row) break
                     const { type, value } = row.child.item

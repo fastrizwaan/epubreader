@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<schemalist gettext-domain="com.github.johnfactotum.Foliate">
-  <schema id="com.github.johnfactotum.Foliate" path="/com/github/johnfactotum/Foliate/">
-    <child schema="com.github.johnfactotum.Foliate.window" name="window"/>
-    <child schema="com.github.johnfactotum.Foliate.viewer" name="library"/>
-    <child schema="com.github.johnfactotum.Foliate.viewer" name="viewer"/>
+<schemalist gettext-domain="io.github.fastrizwaan.ePubReader">
+  <schema id="io.github.fastrizwaan.ePubReader" path="/io/github/fastrizwaan/ePubReader/">
+    <child schema="io.github.fastrizwaan.ePubReader.window" name="window"/>
+    <child schema="io.github.fastrizwaan.ePubReader.viewer" name="library"/>
+    <child schema="io.github.fastrizwaan.ePubReader.viewer" name="viewer"/>
     <key name="color-scheme" type="i">
       <default>0</default>
     </key>
   </schema>
 
-  <schema id="com.github.johnfactotum.Foliate.window"
-    path="/com/github/johnfactotum/Foliate/window/">
+  <schema id="io.github.fastrizwaan.ePubReader.window"
+    path="/io/github/fastrizwaan/ePubReader/window/">
     <key name="default-width" type="i">
       <default>1200</default>
     </key>
@@ -25,8 +25,8 @@
     </key>
   </schema>
 
-  <schema id="com.github.johnfactotum.Foliate.library"
-    path="/com/github/johnfactotum/Foliate/library/">
+  <schema id="io.github.fastrizwaan.ePubReader.library"
+    path="/io/github/fastrizwaan/ePubReader/library/">
     <key name="view-mode" type="s">
       <default>'grid'</default>
     </key>
@@ -38,10 +38,10 @@
     </key>
   </schema>
 
-  <schema id="com.github.johnfactotum.Foliate.viewer"
-    path="/com/github/johnfactotum/Foliate/viewer/">
-    <child schema="com.github.johnfactotum.Foliate.viewer.view" name="view"/>
-    <child schema="com.github.johnfactotum.Foliate.viewer.font" name="font"/>
+  <schema id="io.github.fastrizwaan.ePubReader.viewer"
+    path="/io/github/fastrizwaan/ePubReader/viewer/">
+    <child schema="io.github.fastrizwaan.ePubReader.viewer.view" name="view"/>
+    <child schema="io.github.fastrizwaan.ePubReader.viewer.font" name="font"/>
     <key name="fold-sidebar" type="b">
       <default>false</default>
     </key>
@@ -53,8 +53,8 @@
     </key>
   </schema>
 
-  <schema id="com.github.johnfactotum.Foliate.viewer.view"
-    path="/com/github/johnfactotum/Foliate/viewer/view/">
+  <schema id="io.github.fastrizwaan.ePubReader.viewer.view"
+    path="/io/github/fastrizwaan/ePubReader/viewer/view/">
     <key name="brightness" type="d">
       <default>1</default>
     </key>
@@ -99,8 +99,8 @@
     </key>
   </schema>
 
-  <schema id="com.github.johnfactotum.Foliate.viewer.font"
-    path="/com/github/johnfactotum/Foliate/viewer/font/">
+  <schema id="io.github.fastrizwaan.ePubReader.viewer.font"
+    path="/io/github/fastrizwaan/ePubReader/viewer/font/">
     <key name="serif" type="s">
       <default>'Serif'</default>
     </key>
