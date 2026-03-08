@@ -20,9 +20,9 @@
             <li>Quick dictionary lookup</li>
         </ul>
     </description>
-    <developer_name translate="no">John Factotum</developer_name>
-    <developer id="io.github.johnfactotum">
-        <name translate="no">John Factotum</name>
+    <developer_name translate="no">Mohammed Asif Ali Rizvan</developer_name>
+    <developer id="io.github.fastrizwaan">
+        <name translate="no">Mohammed Asif Ali Rizvan</name>
     </developer>
     <launchable type="desktop-id">io.github.fastrizwaan.ePubReader.desktop</launchable>
     <url type="homepage">https://fastrizwaan.github.io/epubreader/</url>
@@ -30,7 +30,7 @@
     <url type="bugtracker">https://github.com/fastrizwaan/epubreader/issues</url>
     <url type="translate">https://github.com/fastrizwaan/epubreader/tree/gtk4/po</url>
     <url type="faq">https://github.com/fastrizwaan/epubreader/blob/gtk4/docs/faq.md</url>
-    <url type="donation">https://www.buymeacoffee.com/johnfactotum</url>
+    <url type="donation">https://github.com/sponsors/fastrizwaan</url>
     <screenshots>
         <screenshot type="default">
             <image type="source">https://raw.githubusercontent.com/fastrizwaan/epubreader/gtk4/data/screenshots/screenshot.png</image>

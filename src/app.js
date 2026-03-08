@@ -448,8 +448,9 @@ export const Application = GObject.registerClass({
             application_icon: pkg.name,
             version: pkg.version,
             comments: _('Read e-books in style'),
-            developer_name: 'John Factotum',
-            developers: ['John Factotum'],
+            developer_name: 'Mohammed Asif Ali Rizvan',
+            developers: ['Mohammed Asif Ali Rizvan <fast.rizwaan@gmail.com>',
+                'John Factotum (original Foliate author)'],
             artists: ['John Factotum', 'Tobias Bernard <tbernard@gnome.org>'],
             // Translators: put your names here, one name per line
             // they will be shown in the "About" dialog
@@ -460,6 +461,7 @@ export const Application = GObject.registerClass({
             support_url: 'https://github.com/fastrizwaan/epubreader/blob/gtk4/docs/faq.md',
             debug_info: getDebugInfo(),
         })
+        win.add_acknowledgement_section(_('Based on'), ['Foliate by John Factotum https://github.com/johnfactotum/foliate'])
         win.add_link(_('Source Code'), 'https://github.com/fastrizwaan/epubreader')
         win.add_legal_section('foliate-js', null, Gtk.License.MIT_X11, null)
         win.add_legal_section('zip.js',

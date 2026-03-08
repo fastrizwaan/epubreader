@@ -1,10 +1,11 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: epubreader
-Upstream-Contact: John Factotum <50942278+johnfactotum@users.noreply.github.com>
+Upstream-Contact: Mohammed Asif Ali Rizvan <fast.rizwaan@gmail.com>
 Source: https://github.com/fastrizwaan/epubreader
 
 Files: *
-Copyright: John Factotum
+Copyright: 2019-2024 John Factotum
+           2025-2026 Mohammed Asif Ali Rizvan <fast.rizwaan@gmail.com>
 License: GPL-3.0+
 
 Files: src/foliate-js/*

@@ -133,4 +133,4 @@ The following JavaScript libraries are bundled in this software:
 
 ---
 
-<a href="https://www.buymeacoffee.com/johnfactotum" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+ePubReader is a fork of [Foliate](https://github.com/johnfactotum/foliate) by John Factotum.

@@ -1,7 +1,7 @@
 Source: epubreader
 Section: gnome
 Priority: optional
-Maintainer: John Factotum <50942278+johnfactotum@users.noreply.github.com>
+Maintainer: Mohammed Asif Ali Rizvan <fast.rizwaan@gmail.com>
 Build-Depends: debhelper-compat(=13),
 	gettext,
 	meson (>= 0.59),
