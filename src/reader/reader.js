@@ -287,10 +287,15 @@ class Reader {
         this.sectionFractions = this.view.getSectionFractions()
     }
     async initTTS(granularity = 'word') {
-        const highlight = mark => {
-            if (!mark) return
-            const range = this.view.tts.getRange(mark)
+        const highlight = markOrRange => {
+            console.log('TTS Highlight triggered with:', markOrRange)
+            if (!markOrRange) return
+            let range = markOrRange
+            if (typeof markOrRange === 'string') {
+                range = this.view.tts.getRange(markOrRange)
+            }
             if (range) {
+                console.log('Applying highlight to range:', range.toString().slice(0, 50))
                 this.view.renderer.scrollToAnchor(range, true)
                 this.#ttsOverlayer.clear()
                 this.#ttsOverlayer.add(range, Overlayer.highlight, { color: 'rgba(255, 255, 0, 0.4)' })
@@ -441,7 +446,7 @@ class Reader {
                     this.printRange(range.startContainer.ownerDocument, range)
                     break
                 case 'speak-from-here':
-                    this.view.initTTS().then(() => emit({
+                    this.initTTS('sentence').then(() => emit({
                         type: 'selection', action,
                         ssml: this.view.tts.from(range),
                     }))

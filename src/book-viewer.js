@@ -404,7 +404,7 @@ GObject.registerClass({
     addAnnotation(x) { return this.#exec('reader.view.addAnnotation', x) }
     deleteAnnotation(x) { return this.#exec('reader.view.deleteAnnotation', x) }
     print() { return this.#exec('reader.print') }
-    initTTS(x) { return this.#exec('reader.view.initTTS', x) }
+    initTTS(x) { return this.#exec('reader.initTTS', x) }
     ttsStart() { return this.#exec('reader.view.tts.start') }
     ttsPrev(x) { return this.#exec('reader.view.tts.prev', x) }
     ttsNext(x) { return this.#exec('reader.view.tts.next', x) }
