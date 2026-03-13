@@ -7,7 +7,7 @@ import Gio from 'gi://Gio?version=2.0'
 import GLib from 'gi://GLib?version=2.0'
 import 'gi://Adw?version=1'
 import 'gi://WebKit?version=6.0'
-import { programInvocationName, programArgs, exit }  from 'system'
+import { programInvocationName, programArgs, exit } from 'system'
 import { bindtextdomain, textdomain, gettext as _ } from 'gettext'
 import { setConsoleLogDomain } from 'console'
 
@@ -46,11 +46,13 @@ if (MESON) {
     const moduledir = '/' + pkg.name.replaceAll('.', '/')
     pkg.modulepath = path => GLib.build_filenamev([moduledir, path])
     pkg.moduleuri = path => `resource://${pkg.modulepath(path)}`
+    pkg.pkgdatadir = GLib.build_filenamev(['@datadir@', pkg.name])
 }
 else {
     const moduledir = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0])
     pkg.modulepath = path => GLib.build_filenamev([moduledir, path])
     pkg.moduleuri = path => GLib.filename_to_uri(pkg.modulepath(path), null)
+    pkg.pkgdatadir = moduledir
 }
 pkg.useResource = MESON
 

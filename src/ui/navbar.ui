@@ -84,11 +84,13 @@
     </object>
   </child>
   <child>
-    <object class="GtkMenuButton">
+    <object class="GtkMenuButton" id="tts-button">
       <property name="valign">center</property>
       <property name="direction">up</property>
-      <property name="icon-name">audio-headphones-symbolic</property>
+      <property name="icon-name">audio-input-microphone-symbolic</property>
+      <property name="visible">True</property>
       <property name="tooltip-text" translatable="yes">Narration</property>
+      <style><class name="image-button"/></style>
       <property name="popover">
         <object class="GtkPopover" id="tts-popover">
           <child>

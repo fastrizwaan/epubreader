@@ -3,9 +3,9 @@ import GObject from 'gi://GObject'
 import { gettext as _ } from 'gettext'
 
 import * as utils from './utils.js'
-import { SSIPClient } from './speech.js'
+import { TTSClient } from './tts-client.js'
 
-const ssip = new SSIPClient()
+const ttsClient = new TTSClient()
 
 GObject.registerClass({
     GTypeName: 'EpubReaderTTSBox',
@@ -25,6 +25,7 @@ GObject.registerClass({
         'next-section': { return_type: GObject.TYPE_JSOBJECT },
     },
     InternalChildren: [
+        'tts-provider-dropdown', 'tts-voice-dropdown',
         'tts-rate-scale', 'tts-pitch-scale',
         'media-buttons', 'play-button',
     ],
@@ -38,14 +39,43 @@ GObject.registerClass({
         }))
         utils.setDirection(this._media_buttons, Gtk.TextDirection.LTR)
 
-        this.#connectScale(this._tts_rate_scale, ssip.setRate.bind(ssip))
-        this.#connectScale(this._tts_pitch_scale, ssip.setPitch.bind(ssip))
+        this._tts_provider_dropdown.connect('notify::selected', () => {
+            this.stop()
+            const backend = this._tts_provider_dropdown.selected === 0 ? 'kokoro' : 'piper'
+            ttsClient.setBackend(backend).then(() => this.#updateVoices())
+        })
+        this._tts_voice_dropdown.connect('notify::selected', () => {
+            const voice = this._tts_voice_dropdown.selected_item?.get_string()
+            if (voice) ttsClient.setVoice?.(voice)
+        })
+
+        this.#connectScale(this._tts_rate_scale, rate => ttsClient.setRate(rate))
+        this.#connectScale(this._tts_pitch_scale, pitch => ttsClient.setPitch(pitch))
+
+        this.#updateVoices()
+    }
+    get currentClient() {
+        return ttsClient
+    }
+    async #updateVoices() {
+        try {
+            const voices = await ttsClient.listSynthesisVoices()
+            const model = new Gtk.StringList()
+            for (const v of voices) model.append(v.name)
+            this._tts_voice_dropdown.model = model
+            if (voices.length > 0) {
+                this._tts_voice_dropdown.selected = 0
+                ttsClient.setVoice?.(voices[0].name)
+            }
+        } catch (e) {
+            console.error('Failed to update voices:', e)
+        }
     }
     #connectScale(scale, f) {
         scale.connect('value-changed', scale => {
             const shouldResume = this.state === 'playing'
             this.state = 'paused'
-            ssip.stop()
+            this.currentClient.stop()
                 .then(() => f(Math.trunc(scale.get_value())))
                 .then(() => shouldResume ? this.start() : null)
                 .catch(e => this.error(e))
@@ -61,13 +91,13 @@ GObject.registerClass({
             : 'media-playback-start-symbolic'
     }
     #init() {
-        return ssip.stop().then(() => this.emit('init'))
+        return this.currentClient.stop().then(() => this.emit('init'))
     }
     async #speak(ssml) {
         this.state = 'playing'
         ssml = await ssml
         if (!ssml && await this.emit('next-section')) return this.forward()
-        const iter = await ssip.speak(ssml)
+        const iter = await this.currentClient.speak(ssml)
         let state
         for await (const { mark, message } of iter) {
             if (mark) await this.emit('highlight', mark)
@@ -91,11 +121,11 @@ GObject.registerClass({
     }
     pause() {
         this.state = 'paused'
-        ssip.stop().catch(e => this.error(e))
+        this.currentClient.stop().catch(e => this.error(e))
     }
     stop() {
         this.state = 'stopped'
-        ssip.stop().catch(e => this.error(e))
+        this.currentClient.stop().catch(e => this.error(e))
     }
     backward() {
         this.#init()
@@ -118,8 +148,8 @@ GObject.registerClass({
             _('Make sure Speech Dispatcher is installed and working on your system'))
     }
     kill() {
-        this.emit = () => {}
-        if (this.state === 'playing') ssip.stop().catch(e => console.error(e))
+        this.emit = () => { }
+        if (this.state === 'playing') this.currentClient.stop().catch(e => console.error(e))
     }
 })
 

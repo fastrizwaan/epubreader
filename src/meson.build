@@ -18,3 +18,5 @@ src_res = gnome.compile_resources(
     install: true,
     install_dir: pkgdatadir,
 )
+
+install_data('tts_service.py', install_dir: pkgdatadir, install_mode: 'rwxr-xr-x')

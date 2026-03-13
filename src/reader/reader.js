@@ -154,6 +154,9 @@ const getCSS = ({
             background: color-mix(in hsl, ${theme.dark.fg}, ${theme.dark.bg} 75%) !important;
         }`}
     }
+    .tts-highlight {
+        background-color: color-mix(in srgb, yellow 50%, transparent) !important;
+    }
     p, li, blockquote, dd {
         line-height: ${lineHeight};
         text-align: ${justify ? 'justify' : 'start'};
@@ -217,6 +220,7 @@ footnoteDialog.addEventListener('click', e =>
 
 class Reader {
     #footnoteHandler = new FootnoteHandler()
+    #ttsOverlayer = new Overlayer()
     style = {
         spacing: 1.4,
         justify: true,
@@ -281,6 +285,18 @@ class Reader {
         await this.view.open(this.book)
         document.body.append(this.view)
         this.sectionFractions = this.view.getSectionFractions()
+    }
+    async initTTS(granularity = 'word') {
+        const highlight = mark => {
+            if (!mark) return
+            const range = this.view.tts.getRange(mark)
+            if (range) {
+                this.view.renderer.scrollToAnchor(range, true)
+                this.#ttsOverlayer.clear()
+                this.#ttsOverlayer.add(range, Overlayer.highlight, { color: 'rgba(255, 255, 0, 0.4)' })
+            }
+        }
+        await this.view.initTTS(granularity, highlight)
     }
     setAppearance({ style, layout, autohideCursor }) {
         Object.assign(this.style, style)

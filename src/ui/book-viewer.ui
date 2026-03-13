@@ -539,6 +539,13 @@
                         </object>
                       </child>
                       <child type="end">
+                        <object class="GtkMenuButton" id="header-tts-button">
+                          <property name="icon-name">audio-input-microphone-symbolic</property>
+                          <property name="visible">True</property>
+                          <property name="tooltip-text" translatable="yes">Narration</property>
+                        </object>
+                      </child>
+                      <child type="end">
                         <object class="GtkMenuButton">
                           <property name="icon-name">view-more-symbolic</property>
                           <property name="tooltip-text" translatable="yes">View Menu</property>

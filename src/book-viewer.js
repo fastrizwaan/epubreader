@@ -518,7 +518,7 @@ export const BookViewer = GObject.registerClass({
         'error-page', 'error-page-expander', 'error-page-details',
         'view', 'flap', 'breakpoint-bin', 'sidebar', 'resize-handle',
         'headerbar-revealer', 'navbar-revealer',
-        'book-menu-button', 'bookmark-button',
+        'book-menu-button', 'bookmark-button', 'header-tts-button',
         'view-popover', 'zoom-button',
         'navbar',
         'library-button', 'pin-button', 'sidebar-stack',
@@ -536,6 +536,7 @@ export const BookViewer = GObject.registerClass({
     #data
     constructor(params) {
         super(params)
+        this._header_tts_button.popover = this._navbar.ttsPopover
         utils.connect(this._view, {
             'book-error': (_, x) => this.#onError(x),
             'book-ready': (_, x) => this.#onBookReady(x).catch(e => console.error(e)),
@@ -715,7 +716,7 @@ export const BookViewer = GObject.registerClass({
 
         // TTS
         utils.connect(this._navbar.tts_box, {
-            'init': () => this._view.initTTS(),
+            'init': () => this._view.initTTS('sentence'),
             'start': () => this._view.ttsStart(),
             'resume': () => this._view.ttsResume(),
             'backward': () => this._view.ttsPrev(),

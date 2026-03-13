@@ -8,11 +8,11 @@
     <file>data.js</file>
     <file>format.js</file>
     <file>image-viewer.js</file>
+    <file>tts-client.js</file>
     <file>library.js</file>
     <file>navbar.js</file>
     <file>search.js</file>
     <file>selection-tools.js</file>
-    <file>speech.js</file>
     <file>themes.js</file>
     <file>toc.js</file>
     <file>tts.js</file>

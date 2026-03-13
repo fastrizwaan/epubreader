@@ -130,6 +130,7 @@ GObject.registerClass({
         'loc-entry', 'loc-total', 'cfi-entry',
         'section-entry', 'section-total', 'section-buttons',
         'location-popover-stack', 'landmark-view', 'landmark-toggle',
+        'tts-button',
     ],
     Signals: {
         'go-to-cfi': { param_types: [GObject.TYPE_STRING] },
@@ -164,7 +165,7 @@ GObject.registerClass({
             (_, href) => this.emit('go-to-cfi', href))
         this._landmark_toggle.connect('toggled', toggle =>
             this._location_popover_stack.visible_child_name =
-                toggle.active ? 'landmarks' : 'main')
+            toggle.active ? 'landmarks' : 'main')
 
         this.connect('go-to-cfi', () => this._location_popover.popdown())
         this.connect('go-to-section', () => this._location_popover.popdown())
@@ -195,7 +196,8 @@ GObject.registerClass({
     setDirection(dir) {
         const value = utils.getGtkDir(dir)
         for (const widget of [this, this._progress_box, this._progress_scale,
-            this._prev_image, this._next_image, this._back_image, this._forward_image])
+            this._prev_image, this._next_image, this._back_image, this._forward_image,
+            this._tts_button])
             widget.set_direction(value)
         utils.setDirection(this._section_buttons, value)
     }
@@ -230,6 +232,9 @@ GObject.registerClass({
         this.emit('opened')
         this._location_button.popup()
     }
+    get ttsPopover() { return this._tts_popover }
+    get ttsBox() { return this._tts_box }
+    get mediaOverlayBox() { return this._media_overlay_box }
     setTTSType(name) {
         this._tts_stack.visible_child_name = name
         this._tts_popover.default_widget = this._tts_stack.visible_child.defaultWidget

@@ -22,6 +22,23 @@ To enable auto-hyphenation, you will need to install hyphenation rules, e.g., `h
 
 For text-to-speech support, install `speech-dispatcher` and output modules such as `espeak-ng`.
 
+To use the Kokoro/Piper TTS backend when running from source, install the Python dependencies from this repo:
+
+```
+python3 -m pip install .
+```
+
+If your environment blocks build-isolation downloads, use:
+
+```
+python3 -m pip install --no-build-isolation .
+```
+
+Model locations can be controlled with environment variables:
+
+- `KOKORO_ONNX_PATH` and `KOKORO_VOICES_PATH`
+- `PIPER_MODEL_PATH`
+
 If installed, `tracker` (>= 3; `gir1.2-tracker-3.0` in Debian-based distros) and `tracker-miners` can be used to track the locations of files.
 
 ### Obtaining the Source
