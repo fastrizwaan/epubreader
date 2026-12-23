@@ -3,6 +3,7 @@ import Adw from 'gi://Adw'
 import Pango from 'gi://Pango'
 import { gettext as _ } from 'gettext'
 import * as utils from './utils.js'
+import { themeWindow } from './themes.js'
 import * as format from './format.js'
 
 export const formatLanguageMap = x => {
@@ -175,7 +176,7 @@ const makeBookInfoBox = (metadata, pixbuf) => {
 
 export const makeBookInfoWindow = (root, metadata, pixbuf, bigCover) => {
     const wide = root.get_width() > 800
-    const win = new Adw.Window({
+    const win = themeWindow(new Adw.Window({
         title: _('About This Book'),
         width_request: 320,
         height_request: 300,
@@ -183,7 +184,7 @@ export const makeBookInfoWindow = (root, metadata, pixbuf, bigCover) => {
         default_height: bigCover && pixbuf ? (wide ? 540 : 640) : pixbuf ? 540 : 420,
         modal: true,
         transient_for: root,
-    })
+    }))
 
     const infobox = Object.assign(makeBookInfoBox(metadata, bigCover ? null : pixbuf), {
         margin_bottom: 18,

@@ -9,10 +9,12 @@ import json
 import tempfile
 import threading
 import subprocess
+import wave
 import xml.etree.ElementTree as ET
 import re
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 
 import gi
 gi.require_version("Gst", "1.0")
@@ -21,44 +23,102 @@ from gi.repository import Gst, GLib
 import urllib.request
 
 # -------------------------
+# Text preparation
+# -------------------------
+class SpeechError(Exception):
+    """An error that makes it pointless to continue with other sentences."""
+
+_CURRENCIES = {
+    "$": ("dollar", "dollars", "cents"),
+    "£": ("pound", "pounds", "pence"),
+    "€": ("euro", "euros", "cents"),
+}
+
+def _expand_currency(match):
+    symbol, amount, scale = match.groups()
+    one, many, cents = _CURRENCIES[symbol]
+    if scale:
+        return f"{amount} {scale} {many}"
+    whole, _, fraction = amount.partition(".")
+    unit = one if whole == "1" else many
+    if len(fraction) == 2:
+        return f"{whole} {unit}" + (f" {int(fraction)} {cents}" if int(fraction) else "")
+    return f"{amount} {unit}"
+
+def _expand_time(match):
+    hour, minute = match.groups()
+    if minute == "00":
+        return hour
+    return f"{hour} oh {minute[1]}" if minute[0] == "0" else f"{hour} {minute}"
+
+def normalize_text(text, english=True):
+    """Clean text for synthesis, keeping the punctuation that shapes intonation."""
+    # soft hyphens and zero-width characters occur inside words
+    text = re.sub("[\u00ad\u200b-\u200d\u2060\ufeff]", "", text)
+    text = re.sub("[\u2018\u2019\u201b\u02bc]", "'", text)
+    text = re.sub(r"\s*(?:--+|\u2015)\s*", " \u2014 ", text)
+    text = re.sub(r"\.\s?\.\s?\.", "\u2026", text)
+    text = re.sub(r"\[\d+\]", "", text) # footnote references
+    text = re.sub(r"[*_#|~^<>\\{}\u2022]+", " ", text)
+    if english:
+        text = re.sub(r"([$£€])\s?(\d+(?:,\d{3})*(?:\.\d+)?)(?:\s(hundred|thousand|million|billion|trillion)\b)?",
+            _expand_currency, text)
+        text = re.sub(r"\b([01]?\d|2[0-3]):([0-5]\d)\b(?!:)", _expand_time, text)
+        text = re.sub(r"\b(\d{3,4})\s?\u2013\s?(\d{2,4})\b", r"\1 to \2", text)
+    text = " ".join(text.split())
+    return text if re.search(r"[^\W_]", text) else ""
+
+# -------------------------
 # TTSEngine (adapted from epubviewer.py)
 # -------------------------
 class TTSEngine:
+    # Number of sentences to synthesize ahead, in this and in the next paragraph
+    LOOKAHEAD = 4
+    PREFETCH = 2
+    CACHE_SIZE = 16
+
+    # Seconds of silence after a sentence, and after the end of a paragraph
+    SENTENCE_PAUSE = 0.25
+    PARAGRAPH_PAUSE = 0.5
+
+    PREFERRED_KOKORO_VOICE = "af_heart"
+    # The first letter of a Kokoro voice is its language
+    KOKORO_LANGS = {
+        "a": "en-us", "b": "en-gb", "e": "es", "f": "fr-fr", "h": "hi",
+        "i": "it", "j": "ja", "p": "pt-br", "z": "cmn",
+    }
+
     def __init__(self, kokoro_model_path=None, voices_bin_path=None, piper_model_path=None):
-        self.base_temp_dir = tempfile.gettempdir()
+        self._temp_dir = tempfile.TemporaryDirectory(prefix="epubreader-tts-")
+        self.base_temp_dir = self._temp_dir.name
         self.kokoro = None
         self.player = None
         self.playback_finished = True
-        self.is_playing_flag = False
         self.should_stop = False
         self.current_thread = None
         self.paused = False
         self._resume_event = threading.Event()
         self._resume_event.set()
-        self._tts_sentences = []
-        self._tts_sids = []
-        self._tts_voice = "af_sarah"
+        self._tts_voice = self.PREFERRED_KOKORO_VOICE
         self._kokoro_voices = []
         self._tts_speed = 1.0
-        self._tts_lang = "en-us"
-        self._current_play_index = 0
-        self._audio_files = {}
-        self._audio_lock = threading.Lock()
         self._download_lock = threading.Lock()
-        
-        # Parallel synthesis control
-        self.SYNTHESIS_BUFFER_SIZE = 5
-        self.MAX_PARALLEL_WORKERS = 2
-        self._synthesis_thread = None
-        self._synthesis_stop = threading.Event()
-        self._executor = None
-        self._active_futures = {}
+
+        # Synthesis runs in a single thread, as one inference already uses all
+        # cores. Results are cached by their parameters, so that a paragraph
+        # prepared in advance is ready when it's time to speak it.
+        self._executor = ThreadPoolExecutor(max_workers=1)
+        self._cache = OrderedDict()
+        self._cache_lock = threading.Lock()
+        self._prefetched = []
+        self._generation = 0  # incremented by each speak()
 
         # Backends
         self._tts_backend = None
         self.PIPER_AVAILABLE = False
         self.piper_command = None
         self.piper_model_path = None
+        self._piper_voice = (None, None)  # path, loaded voice
         self.Kokoro = None
 
         # Detect Kokoro
@@ -70,7 +130,8 @@ class TTSEngine:
 
         self.piper_command = self._resolve_piper_command()
         self.piper_model_path = self._resolve_piper_model_path(piper_model_path)
-        self.PIPER_AVAILABLE = bool(self.piper_command and self.piper_model_path)
+        # Voices are downloaded on first use, so a local model isn't required
+        self.PIPER_AVAILABLE = bool(self.piper_command)
 
         # Initialize GStreamer
         Gst.init(None)
@@ -235,6 +296,8 @@ class TTSEngine:
 
     def set_backend(self, backend):
         backend = (backend or "").strip().lower()
+        self._prefetched = []
+        self._trim_cache()
         if backend == "kokoro" and self.kokoro:
             self._tts_backend = "kokoro"
             return True
@@ -258,7 +321,8 @@ class TTSEngine:
         if not self.kokoro:
             return []
         if not self._kokoro_voices:
-            self._kokoro_voices = sorted(self.kokoro.get_voices())
+            self._kokoro_voices = sorted(self.kokoro.get_voices(),
+                key=lambda x: (x != self.PREFERRED_KOKORO_VOICE, x))
         return self._kokoro_voices
 
     def _resolve_kokoro_voice(self, voice):
@@ -341,334 +405,213 @@ class TTSEngine:
             print(f"DEBUG: GStreamer error: {err}, {debug}", file=sys.stderr)
             self.playback_finished = True
 
-    def synthesize_sentence(self, sentence, voice="af_sarah", speed=1.0, lang="en-us"):
+    def synthesize_sentence(self, sentence, voice=None, speed=1.0, lang=None, pause=SENTENCE_PAUSE):
         """
-        Synthesize a single sentence and return the path to the temporary WAV file.
-        Uses the selected backend (Kokoro or Piper).
+        Synthesize a single sentence and return the path to the temporary WAV file,
+        or None if there is nothing to say.
         """
-        if not sentence or not sentence.strip():
+        kokoro = self._tts_backend == "kokoro" and self.kokoro
+        if kokoro:
+            voice = self._resolve_kokoro_voice(voice)
+            lang = lang or self.KOKORO_LANGS.get(voice[0], "en-us")
+        elif not voice or voice == "piper":
+            voice = "en_US-lessac-medium"
+        text = normalize_text(sentence or "", (lang or voice).lower().startswith("en"))
+        if not text:
             return None
+        speed = min(2.0, max(0.5, speed))
 
-        import re
-        # Clean text for better synthesis, remove newlines to prevent backend errors
-        clean_text = sentence.strip()
-        clean_text = re.sub(r'[^\w\s\.,!?\-\'"]', ' ', clean_text)
-        clean_text = ' '.join(clean_text.split())
-        if not clean_text:
-            return None
-
-        base = self.base_temp_dir
-        os.makedirs(base, exist_ok=True)
-        out_wav = tempfile.NamedTemporaryFile(prefix="tts_", suffix=".wav", delete=False, dir=base).name
-
+        import soundfile as sf
+        fd, out_wav = tempfile.mkstemp(prefix="tts_", suffix=".wav", dir=self.base_temp_dir)
+        os.close(fd)
         try:
-            # --------------------------------------------------
-            # Kokoro backend
-            # --------------------------------------------------
-            if self._tts_backend == "kokoro" and self.kokoro:
-                voice = self._resolve_kokoro_voice(voice)
-                samples, sample_rate = self.kokoro.create(clean_text, voice=voice, speed=speed, lang=lang)
-                import soundfile as sf
-                
-                # Write the file
-                sf.write(out_wav, samples, sample_rate)
-                
-                # FIX: Ensure file is fully written and flushed
-                try:
-                    # Force flush to disk
-                    with open(out_wav, 'r+b') as f:
-                        f.flush()
-                        os.fsync(f.fileno())
-                    
-                    # Verify file is complete by reading it back
-                    time.sleep(0.05)  # Brief pause
-                    test_data, test_sr = sf.read(out_wav)
-                    if len(test_data) < len(samples) * 0.9:  # Check if at least 90% present
-                        print(f"DEBUG: Audio file may be incomplete, waiting...", file=sys.stderr)
-                        time.sleep(0.1)
-                except Exception as e:
-                    print(f"DEBUG: Could not verify audio file: {e}", file=sys.stderr)
-                    time.sleep(0.1)  # Safety delay
-                
-                return out_wav
-
-            # --------------------------------------------------
-            # Piper backend
-            # --------------------------------------------------
+            if kokoro:
+                samples, sample_rate = self.kokoro.create(text, voice=voice, speed=speed, lang=lang)
             elif self._tts_backend == "piper" and self.PIPER_AVAILABLE:
-                # Use default voice if "piper" or non-existent is provided
-                if voice == "piper":
-                    voice = "en_US-lessac-medium"
-                
-                # Fetch/download model if needed
-                model_path = self._download_piper_voice(voice)
+                model_path = self._download_piper_voice(voice) or self.piper_model_path
                 if not model_path:
-                    # Fallback to existing logic if download fails but we have a predefined path
-                    model_path = self.piper_model_path
-                    if not model_path:
-                        print("DEBUG: Piper model path missing and download failed.", file=sys.stderr)
-                        return None
-                        
-                cmd = [
-                    *self.piper_command,
-                    "--model", str(model_path),
-                    "--length_scale", str(max(0.1, 2.0 - speed)), # Approximation for speed mapping
-                    "--output_file", out_wav,
-                ]
-                try:
-                    result = subprocess.run(
-                        cmd,
-                        input=clean_text.encode("utf-8"),
-                        stdout=subprocess.PIPE,
-                        stderr=subprocess.PIPE,
-                        check=True,
-                    )
-                    
-                    # CRITICAL: Wait for Piper to fully complete
-                    time.sleep(0.12)  # Increased delay
-                    
-                    if os.path.exists(out_wav) and os.path.getsize(out_wav) > 0:
-                        # Validate WAV file structure
-                        try:
-                            import wave
-                            with wave.open(out_wav, 'rb') as wav:
-                                nframes = wav.getnframes()
-                                if nframes == 0:
-                                    print(f"DEBUG: WAV has 0 frames, skipping", file=sys.stderr)
-                                    return None
-                                # print(f"DEBUG: Piper OK: {nframes} frames", file=sys.stderr)
-                        except Exception as e:
-                            print(f"DEBUG: WAV validation failed: {e}", file=sys.stderr)
-                            return None
-                        
-                        # Force flush
-                        try:
-                            with open(out_wav, 'r+b') as f:
-                                f.flush()
-                                os.fsync(f.fileno())
-                        except Exception:
-                            pass
-                        
-                        time.sleep(0.1)  # Extra safety
-                        return out_wav
-                    else:
-                        print(f"DEBUG: Piper produced no output file: {out_wav}", file=sys.stderr)
-                        if result.stderr:
-                            print(result.stderr.decode(errors="ignore"), file=sys.stderr)
-                        return None
-                except subprocess.CalledProcessError as e:
-                    print(f"DEBUG: Piper synthesis failed: {e.stderr.decode(errors='ignore')}", file=sys.stderr)
-                    return None
-
-            # --------------------------------------------------
-            # No valid backend
-            # --------------------------------------------------
+                    raise SpeechError(f"Could not download Piper voice {voice}")
+                self._run_piper(text, str(model_path), 1 / speed, out_wav)
+                samples, sample_rate = sf.read(out_wav, dtype="float32")
             else:
-                print("DEBUG: No valid TTS backend for synthesis.", file=sys.stderr)
-                return None
-
+                raise SpeechError("No speech engine is available")
+            sf.write(out_wav, self._set_pause(samples, sample_rate, pause), sample_rate)
+            return out_wav
         except Exception as e:
-            print(f"DEBUG: TTS synthesis error: {e}", file=sys.stderr)
-        return None
+            os.remove(out_wav)
+            if isinstance(e, SpeechError):
+                raise
+            detail = getattr(e, "stderr", None)
+            print(f"DEBUG: TTS synthesis error: {detail.decode(errors='ignore') if detail else e}", file=sys.stderr)
+            return None
 
-    def _synthesize_with_index(self, idx, sentence, voice, speed, lang):
-        """
-        Wrapper for synthesize_sentence that includes the index.
-        Used by parallel synthesis to track which sentence is being synthesized.
-        """
+    def _run_piper(self, text, model_path, length_scale, out_wav):
         try:
-            audio_file = self.synthesize_sentence(sentence, voice, speed, lang)
-            return (idx, audio_file)
-        except Exception as e:
-            print(f"DEBUG: Parallel synthesis failed for idx {idx}: {e}", file=sys.stderr)
-            return (idx, None)
+            from piper import PiperVoice, SynthesisConfig
+        except ImportError:
+            subprocess.run(
+                [
+                    *self.piper_command,
+                    "--model", model_path,
+                    "--length_scale", str(length_scale),
+                    "--output_file", out_wav,
+                ],
+                input=text.encode("utf-8"),
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                check=True,
+            )
+            return
+        # Loading a voice takes much longer than speaking a sentence
+        if self._piper_voice[0] != model_path:
+            self._piper_voice = (model_path, PiperVoice.load(model_path))
+        with wave.open(out_wav, "wb") as f:
+            self._piper_voice[1].synthesize_wav(text, f,
+                syn_config=SynthesisConfig(length_scale=length_scale))
 
-    def _parallel_synthesis_worker(self):
-        """
-        Continuously synthesizes sentences in parallel using a thread pool.
-        Maintains a buffer of SYNTHESIS_BUFFER_SIZE sentences ahead.
-        """
-        try:
-            # Create thread pool executor
-            self._executor = ThreadPoolExecutor(max_workers=self.MAX_PARALLEL_WORKERS)
-            
-            while not self._synthesis_stop.is_set() and not self.should_stop:
-                current_idx = self._current_play_index
-                
-                # Determine which sentences need synthesis
-                sentences_to_synthesize = []
-                with self._audio_lock:
-                    for offset in range(self.SYNTHESIS_BUFFER_SIZE):
-                        idx = current_idx + offset
-                        if idx >= len(self._tts_sentences):
-                            break
-                        # Only synthesize if not already done and not currently being synthesized
-                        if idx not in self._audio_files and idx not in self._active_futures:
-                            sentences_to_synthesize.append(idx)
-                
-                # Submit synthesis tasks in parallel
-                for idx in sentences_to_synthesize:
-                    if self._synthesis_stop.is_set() or self.should_stop:
-                        break
-                    
-                    # Submit to thread pool
-                    future = self._executor.submit(
-                        self._synthesize_with_index,
-                        idx,
-                        self._tts_sentences[idx],
-                        self._tts_voice,
-                        self._tts_speed,
-                        self._tts_lang
-                    )
-                    self._active_futures[idx] = future
-                
-                # Check for completed synthesis tasks
-                completed_indices = []
-                for idx, future in list(self._active_futures.items()):
-                    if future.done():
-                        try:
-                            result_idx, audio_file = future.result(timeout=0.1)
-                            if audio_file:
-                                with self._audio_lock:
-                                    self._audio_files[result_idx] = audio_file
-                        except Exception as e:
-                            print(f"DEBUG: Failed to get result for idx {idx}: {e}", file=sys.stderr)
-                        completed_indices.append(idx)
-                
-                # Remove completed futures
-                for idx in completed_indices:
-                    del self._active_futures[idx]
-                
-                # Brief sleep to avoid busy-waiting
-                time.sleep(0.05)
-                
-        except Exception as e:
-            print(f"DEBUG: Parallel synthesis worker: {e}", file=sys.stderr)
-        finally:
-            # Shutdown thread pool
-            if self._executor:
-                self._executor.shutdown(wait=True, cancel_futures=True)
+    @staticmethod
+    def _set_pause(samples, sample_rate, pause):
+        """Replace the silence around the speech, which varies a lot, with a fixed pause."""
+        import numpy as np
+        loud = np.flatnonzero(np.abs(samples) > 0.004)
+        if len(loud):
+            margin = int(0.04 * sample_rate)
+            samples = samples[max(0, loud[0] - margin):loud[-1] + margin]
+        return np.concatenate([samples, np.zeros(int(pause * sample_rate), dtype=samples.dtype)])
+
+    def _request(self, key):
+        """Get the future for the audio, starting synthesis if it's not in the cache."""
+        with self._cache_lock:
+            future = self._cache.get(key)
+            if not future or future.cancelled() or future.done() and future.exception():
+                backend, *args = key
+                future = self._executor.submit(self.synthesize_sentence, *args)
+                self._cache[key] = future
+            self._cache.move_to_end(key)
+            return future
+
+    def _trim_cache(self, keep=()):
+        """Cancel synthesis that's no longer needed, and delete the oldest audio files."""
+        with self._cache_lock:
+            for key, future in list(self._cache.items()):
+                if key in keep:
+                    continue
+                if future.cancel() or future.done() and (
+                        future.exception() or not future.result()):
+                    del self._cache[key]
+                elif future.done() and len(self._cache) > self.CACHE_SIZE:
+                    del self._cache[key]
+                    try: os.remove(future.result())
+                    except OSError: pass
 
     def parse_ssml(self, ssml_string):
         """Parse SSML and return list of {text, sid}"""
         try:
-            # Handle possible namespace issues
-            ssml_string = ssml_string.replace('xmlns="http://www.w3.org/2001/10/synthesis"', '')
-            import xml.etree.ElementTree as ET
             root = ET.fromstring(ssml_string)
-            sentences = []
-            
-            latest_sid = [None]
-            
-            def walk(node):
-                if node.tag == "mark":
-                    latest_sid[0] = node.get("name")
-                    
-                if node.text:
-                    text = node.text.strip()
-                    if text:
-                        sentences.append({"text": text, "sid": latest_sid[0]})
-                
-                for child in node:
-                    walk(child)
-                    
-                if node.tail:
-                    text = node.tail.strip()
-                    if text:
-                        sentences.append({"text": text, "sid": latest_sid[0]})
+        except ET.ParseError as e:
+            print(f"DEBUG: Invalid SSML: {e}", file=sys.stderr)
+            return [{"text": re.sub(r"<[^>]*>", "", ssml_string), "sid": None}]
 
-            walk(root)
-            return sentences
-        except Exception as e:
-            # If not valid XML, try a simple regex to extract text and marks
-            # This is a fallback for simple SSML or plain text
-            return [{"text": ssml_string, "sid": None}]
+        # A sentence is everything between two marks. It can span many nodes,
+        # as when a word is emphasized, and must not be split up.
+        sentences = [{"text": "", "sid": None}]
+        def walk(node):
+            tag = node.tag.split("}")[-1]
+            if tag == "mark":
+                sentences.append({"text": "", "sid": node.get("name")})
+            elif tag == "break":
+                sentences[-1]["text"] += " "
+            sentences[-1]["text"] += node.text or ""
+            for child in node:
+                walk(child)
+                sentences[-1]["text"] += child.tail or ""
+        walk(root)
+        return [s for s in sentences if s["text"].strip()]
 
-    def speak(self, input_data, voice="af_sarah", speed=1.0, lang="en-us"):
+    def _prepare(self, input_data, voice, speed, lang):
+        """Return a list of (sid, text, key), where key identifies the audio"""
+        if isinstance(input_data, str) and input_data.strip().startswith("<speak"):
+            sentences = self.parse_ssml(input_data)
+        elif isinstance(input_data, list):
+            sentences = [s if isinstance(s, dict) else {"text": str(s)} for s in input_data]
+        else:
+            sentences = [{"text": str(input_data or "")}]
+        last = len(sentences) - 1
+        return [(s.get("sid"), s.get("text"), (
+            self._tts_backend, s.get("text"), voice, speed, lang,
+            self.PARAGRAPH_PAUSE if i == last else self.SENTENCE_PAUSE,
+        )) for i, s in enumerate(sentences)]
+
+    def speak(self, input_data, voice=None, speed=1.0, lang=None, prefetch=None, speak_id=None):
+        """
+        Speak the input. `prefetch` is what will likely be spoken after it; it's
+        synthesized in advance so that there's no gap between the two.
+        """
         self.stop()
         self.should_stop = False
         self.paused = False
         self._resume_event.set()
-        
-        if isinstance(input_data, str) and input_data.strip().startswith("<speak"):
-            sentences_with_meta = self.parse_ssml(input_data)
-        elif isinstance(input_data, list):
-            sentences_with_meta = input_data
-        else:
-            sentences_with_meta = [{"text": str(input_data), "sid": None}]
+        self._generation += 1
+        generation = self._generation
 
-        self._tts_sentences = []
-        self._tts_sids = []
-        for s in sentences_with_meta:
-            if isinstance(s, dict):
-                self._tts_sids.append(s.get("sid"))
-                self._tts_sentences.append(s.get("text"))
-            else:
-                self._tts_sids.append(None)
-                self._tts_sentences.append(str(s))
+        items = self._prepare(input_data, voice, speed, lang)
+        upcoming = [key for _, _, key in self._prepare(prefetch, voice, speed, lang)[:self.PREFETCH]] \
+            if prefetch else []
+        self._prefetched = upcoming
 
-        if self._tts_backend == "kokoro" and self.kokoro:
-            self._tts_voice = self._resolve_kokoro_voice(voice)
-        else:
-            self._tts_voice = voice
-        self._tts_speed = speed
-        self._tts_lang = lang
-        self._current_play_index = 0
-        self._audio_files = {}
-        self._synthesis_stop.clear()
+        def cancelled():
+            # A slow download can outlive stop(); don't let its thread continue
+            # once a newer speak() has taken over
+            return self.should_stop or generation != self._generation
+
+        def emit(event, data):
+            send_event(event, {**data, "id": speak_id})
+
+        def play(audio_file):
+            """Return whether the file has been played to its end"""
+            self.playback_finished = False
+            self.player.set_property("uri", Path(audio_file).as_uri())
+            self.player.set_state(Gst.State.PLAYING)
+            while not self.playback_finished:
+                if cancelled() or self.paused:
+                    return False
+                time.sleep(0.01)
+            return True
 
         def playback_thread():
-            self._synthesis_thread = threading.Thread(target=self._parallel_synthesis_worker, daemon=True)
-            self._synthesis_thread.start()
-            self.is_playing_flag = True
+            index = 0
+            while index < len(items):
+                sid, text, key = items[index]
+                if cancelled(): return
 
-            while self._current_play_index < len(self._tts_sentences) and not self.should_stop:
-                idx = self._current_play_index
-                
-                # Emit highlight event
-                send_event("highlight", {"idx": idx, "sid": self._tts_sids[idx], "text": self._tts_sentences[idx]})
-                
-                while self.paused and not self.should_stop:
+                keys = [key for _, _, key in items[index:index + self.LOOKAHEAD]]
+                if index + self.LOOKAHEAD >= len(items):
+                    keys += upcoming
+                self._trim_cache(keys)
+                future = [self._request(key) for key in keys][0]
+
+                emit("highlight", {"idx": index, "sid": sid, "text": text})
+
+                while self.paused and not cancelled():
                     self._resume_event.wait(0.1)
-                if self.should_stop: break
 
-                audio_file = None
-                for _ in range(100): # Wait up to 5s
-                    with self._audio_lock: audio_file = self._audio_files.get(idx)
-                    if audio_file or self.should_stop: break
-                    time.sleep(0.05)
-                
-                if not audio_file and not self.should_stop:
-                    audio_file = self.synthesize_sentence(self._tts_sentences[idx], self._tts_voice, self._tts_speed, self._tts_lang)
-                
-                if not audio_file or self.should_stop:
-                    self._current_play_index += 1
-                    continue
+                while not cancelled():
+                    try:
+                        audio_file = future.result(timeout=0.05)
+                        break
+                    except FutureTimeout:
+                        continue
+                    except Exception as e:
+                        if not cancelled():
+                            emit("error", {"message": str(e)})
+                        return
+                if cancelled(): return
 
-                if self.player:
-                    self.player.set_property("uri", f"file://{audio_file}")
-                    self.player.set_state(Gst.State.PLAYING)
-                    self.playback_finished = False
-                    
-                    while not self.playback_finished and not self.should_stop and not self.paused:
-                        time.sleep(0.05)
-                    
-                    if not self.paused:
-                        self.player.set_state(Gst.State.NULL)
-                
-                if not self.paused:
-                    # Cleanup old files
-                    with self._audio_lock:
-                        old_idx = idx - 5
-                        if old_idx in self._audio_files:
-                            try: os.remove(self._audio_files[old_idx])
-                            except: pass
-                            del self._audio_files[old_idx]
-                    self._current_play_index += 1
-
-            self.is_playing_flag = False
-            self._synthesis_stop.set()
-            send_event("finished", {})
+                if audio_file and self.player and not play(audio_file):
+                    continue # paused, in which case repeat the sentence, or cancelled
+                index += 1
+            # Only when everything has been spoken, and not when stopped
+            emit("finished", {})
 
         self.current_thread = threading.Thread(target=playback_thread, daemon=True)
         self.current_thread.start()
@@ -684,15 +627,10 @@ class TTSEngine:
 
     def stop(self):
         self.should_stop = True
-        self._synthesis_stop.set()
         self._resume_event.set()
-        if self.player: self.player.set_state(Gst.State.NULL)
         if self.current_thread: self.current_thread.join(1.0)
-        with self._audio_lock:
-            for f in self._audio_files.values():
-                try: os.remove(f)
-                except: pass
-            self._audio_files.clear()
+        if self.player: self.player.set_state(Gst.State.NULL)
+        self._trim_cache(self._prefetched)
 
 # -------------------------
 # Communication Helpers
@@ -722,9 +660,11 @@ def main_loop():
             if cmd == "speak":
                 engine.speak(
                     msg.get("text") or msg.get("sentences") or msg.get("ssml"),
-                    voice=msg.get("voice", "af_sarah"),
+                    voice=msg.get("voice"),
                     speed=msg.get("speed", 1.0),
-                    lang=msg.get("lang", "en-us")
+                    lang=msg.get("lang"),
+                    prefetch=msg.get("prefetch"),
+                    speak_id=msg.get("id"),
                 )
             elif cmd == "pause":
                 engine.pause()

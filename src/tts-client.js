@@ -7,11 +7,12 @@ export class TTSClient {
     #stdout;
     #ready = false;
     #backend = 'kokoro';
-    #voice = 'af_sarah';
+    #voice = null;
     #speed = 1.0;
     #queue = [];
     #pendingResolvers = [];
-    #voicePromise = null;
+    #voiceResolvers = [];
+    #speakId = 0;
 
     constructor() {
     }
@@ -62,7 +63,10 @@ export class TTSClient {
         if (msg.event === 'ready') {
             this.#ready = true;
             this.#backend = msg.backend;
-        } else if (msg.event === 'highlight' || msg.event === 'finished') {
+        } else if (msg.event === 'highlight' || msg.event === 'finished'
+            || msg.event === 'error') {
+            // ignore what's left from before the last `speak()` or `stop()`
+            if (msg.data.id !== this.#speakId) return;
             if (this.#pendingResolvers.length > 0) {
                 const resolve = this.#pendingResolvers.shift();
                 resolve(msg);
@@ -70,10 +74,8 @@ export class TTSClient {
                 this.#queue.push(msg);
             }
         } else if (msg.event === 'voices') {
-            if (this.#voicePromise) {
-                this.#voicePromise.resolve(msg.data.voices);
-                this.#voicePromise = null;
-            }
+            // answers come in the same order as the requests
+            this.#voiceResolvers.shift()?.(msg.data.voices);
         }
     }
 
@@ -83,35 +85,35 @@ export class TTSClient {
         this.#stdin.put_string(str, null);
     }
 
-    async speak(ssml) {
+    #cancel() {
+        this.#speakId++;
         this.#queue = [];
+        for (const resolve of this.#pendingResolvers) resolve({ event: 'cancelled' });
         this.#pendingResolvers = [];
+    }
+
+    // `prefetch` is the SSML that will likely be spoken next
+    async speak(ssml, prefetch) {
+        this.#cancel();
+        const id = this.#speakId;
         await this.#send({
             command: 'speak',
+            id,
             ssml: ssml,
+            prefetch,
             voice: this.#voice,
             speed: this.#speed
         });
         let done = false;
         const next = async () => {
-            if (this.#queue.length > 0) {
-                const msg = this.#queue.shift();
-                if (msg.event === 'finished') return { done: true };
-                return {
-                    value: {
-                        mark: msg.data.sid,
-                        message: msg.data.text
-                    },
-                    done: false
-                };
-            }
-            const promise = new Promise(resolve => {
+            if (id !== this.#speakId) return { done: true };
+            const msg = this.#queue.shift() ?? await new Promise(resolve => {
                 this.#pendingResolvers.push(resolve);
             });
-            const msg = await promise;
-            if (msg.event === 'finished') {
+            if (msg.event === 'cancelled') return { done: true };
+            if (msg.event === 'error') throw new Error(msg.data.message);
+            if (msg.event === 'finished')
                 return { value: { message: 'END' }, done: false };
-            }
             return {
                 value: {
                     mark: msg.data.sid,
@@ -143,6 +145,7 @@ export class TTSClient {
     }
 
     stop() {
+        this.#cancel();
         return this.#send({ command: 'stop' });
     }
 
@@ -151,20 +154,15 @@ export class TTSClient {
         return this.#send({ command: 'set_speed', speed: this.#speed });
     }
 
-    setPitch(pitch) {
-        return Promise.resolve();
-    }
-
     async setBackend(backend) {
         this.#backend = backend;
         await this.#send({ command: 'set_backend', backend: backend });
     }
 
     async listSynthesisVoices() {
+        const promise = new Promise(resolve => this.#voiceResolvers.push(resolve));
         await this.#send({ command: 'list_voices' });
-        const voices = await new Promise(resolve => {
-            this.#voicePromise = { resolve };
-        });
+        const voices = await promise;
         return voices.map(v => ({ name: v, lang: 'en-US', variant: 'none' }));
     }
 

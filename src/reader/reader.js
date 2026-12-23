@@ -2,6 +2,7 @@ import { makeBook, NotFoundError, UnsupportedTypeError } from '../foliate-js/vie
 import { Overlayer } from '../foliate-js/overlayer.js'
 import { FootnoteHandler } from '../foliate-js/footnotes.js'
 import { toPangoMarkup } from './markup.js'
+import { TTS } from './tts.js'
 
 const format = {}
 
@@ -154,9 +155,6 @@ const getCSS = ({
             background: color-mix(in hsl, ${theme.dark.fg}, ${theme.dark.bg} 75%) !important;
         }`}
     }
-    .tts-highlight {
-        background-color: color-mix(in srgb, yellow 50%, transparent) !important;
-    }
     p, li, blockquote, dd {
         line-height: ${lineHeight};
         text-align: ${justify ? 'justify' : 'start'};
@@ -218,9 +216,11 @@ footnoteDialog.addEventListener('close', () => {
 footnoteDialog.addEventListener('click', e =>
     e.target === footnoteDialog ? footnoteDialog.close() : null)
 
+// overlays with this prefix don't respond to clicks
+const TTS_HIGHLIGHT = 'foliate-search:tts'
+
 class Reader {
     #footnoteHandler = new FootnoteHandler()
-    #ttsOverlayer = new Overlayer()
     style = {
         spacing: 1.4,
         justify: true,
@@ -286,22 +286,37 @@ class Reader {
         document.body.append(this.view)
         this.sectionFractions = this.view.getSectionFractions()
     }
-    async initTTS(granularity = 'word') {
-        const highlight = markOrRange => {
-            console.log('TTS Highlight triggered with:', markOrRange)
-            if (!markOrRange) return
-            let range = markOrRange
-            if (typeof markOrRange === 'string') {
-                range = this.view.tts.getRange(markOrRange)
-            }
-            if (range) {
-                console.log('Applying highlight to range:', range.toString().slice(0, 50))
-                this.view.renderer.scrollToAnchor(range, true)
-                this.#ttsOverlayer.clear()
-                this.#ttsOverlayer.add(range, Overlayer.highlight, { color: 'rgba(255, 255, 0, 0.4)' })
-            }
+    initTTS() {
+        const [{ doc }] = this.view.renderer.getContents()
+        if (this.view.tts?.doc === doc) return
+        this.ttsClear()
+        this.view.tts = new TTS(doc, range => this.#highlightTTS(doc, range))
+    }
+    #highlightTTS(doc, range) {
+        const { renderer } = this.view
+        const content = renderer.getContents().find(x => x.doc === doc)
+        // the reader has moved to another section
+        if (!content) return
+        renderer.scrollToAnchor?.(range)
+        content.overlayer?.add(TTS_HIGHLIGHT, range, Overlayer.highlight, { color: 'orange' })
+    }
+    ttsClear() {
+        for (const { overlayer } of this.view.renderer.getContents())
+            overlayer?.remove(TTS_HIGHLIGHT)
+    }
+    // go forward when there's nothing left to speak in the current section
+    // returns whether there is more, i.e. false when at the end of the book
+    async ttsNextSection() {
+        const { renderer } = this.view
+        if (renderer.atEnd) return false
+        const { doc } = renderer.getContents()[0]
+        // it can take multiple turns to get through the pages of a section
+        for (let i = 0; i < 20; i++) {
+            await this.view.next()
+            if (renderer.getContents()[0].doc !== doc) return true
+            if (renderer.atEnd) return false
         }
-        await this.view.initTTS(granularity, highlight)
+        return false
     }
     setAppearance({ style, layout, autohideCursor }) {
         Object.assign(this.style, style)
@@ -446,10 +461,13 @@ class Reader {
                     this.printRange(range.startContainer.ownerDocument, range)
                     break
                 case 'speak-from-here':
-                    this.initTTS('sentence').then(() => emit({
+                    this.initTTS()
+                    emit({
                         type: 'selection', action,
                         ssml: this.view.tts.from(range),
-                    }))
+                    })
+                    // so that the selection isn't mistaken for the highlight
+                    range.startContainer.ownerDocument.getSelection().removeAllRanges()
                     break
             }
         })

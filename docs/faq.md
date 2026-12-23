@@ -22,7 +22,7 @@ Currently, it simply uses the number of locations — basically, a character cou
 
 ### How to use text-to-speech?
 
-ePubReader supports text-to-speech with speech-dispatcher, so make sure `speech-dispatcher` and output modules such as `espeak-ng` are installed on your system.
+ePubReader supports text-to-speech with Kokoro, which is bundled in the Flatpak package, or Piper, which downloads each voice the first time you use it. If you're running from source, see the README for the Python dependencies.
 
 To use it, click on the <i>Narration</i> button (the one with a headphones icon) on the navbar (which is available by hovering or tapping on the footer area). Note that if the book has embedded audio ([EPUB Media Overlays](https://www.w3.org/TR/epub/#sec-media-overlays)), the <i>Narration</i> button would show controls for the embedded media, and TTS would not be available in that case.
 
@@ -116,7 +116,6 @@ In 1.x and 2.x versions of ePubReader, JavaScript could be optionally enabled. D
 ### Why does it require these Flatpak permissions?
 
 - It requires network access (`--share=network`) for online dictionary, encyclopedia, and translation tools.
-- It requires `--filesystem=xdg-run/speech-dispatcher:ro` in order to connect to the speech-dispatcher server on the host.
 - It requires `--add-policy=Tracker3.dbus:org.freedesktop.Tracker3.Miner.Files=tracker:Documents` in order to access the [Tracker](https://tracker.gnome.org/) database on the host. This allows ePubReader to get the locations of files when opening books from the library view.
 
 The permissions listed above are all optional. If you don't need the functionalities provided by these permissions, you should consider overriding them with the `flatpak` command or with tools like [Flatseal](https://github.com/tchx84/flatseal).

@@ -20,9 +20,7 @@ Read books in style.
 
 To enable auto-hyphenation, you will need to install hyphenation rules, e.g., `hyphen-en` for English, `hyphen-fr` for French, etc. (which strictly speaking are optional dependencies for WebkitGTK, not ePubReader itself).
 
-For text-to-speech support, install `speech-dispatcher` and output modules such as `espeak-ng`.
-
-To use the Kokoro/Piper TTS backend when running from source, install the Python dependencies from this repo:
+Text-to-speech uses Kokoro or Piper. The Flatpak bundles Kokoro and its voices. When running from source, install the Python dependencies from this repo:
 
 ```
 python3 -m pip install .

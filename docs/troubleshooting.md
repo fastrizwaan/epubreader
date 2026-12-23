@@ -14,11 +14,9 @@ To work around this issue, you can [add your own custom styles](https://github.c
 
 ## Text-to-speech doesn't work
 
-You need to install `speech-dispatcher` and output modules such as `espeak-ng`. To test your Speech Dispatcher configuration, use the `spd-say` command.
+The Flatpak package bundles the Kokoro speech engine and its voices, so nothing needs to be installed on the host. If you're running from source, install the Python dependencies described in the README and make the Kokoro model files available.
 
-If you're using Flatpak or Snap, you need to have Speech Dispatcher >= 0.11.4 installed on the host system, and it must be configured with socket activation support . To check this, make sure the file `/usr/lib/systemd/user/speech-dispatcher.socket` exists. Contact the maintainers of your distro if `speech-dispatcher` doesn't support socket activation on your system.
-
-To work around the issue when Speech Dispatcher doesn't support socket activation, you can have the command `speech-dispatcher --timeout 0` run on startup. This will keep Speech Dispatcher running at all times.
+To see error messages from the speech engine, run ePubReader from a terminal, e.g. `flatpak run io.github.fastrizwaan.ePubReader`, and look for lines starting with `DEBUG:`.
 
 ## I deleted a book on my disk, but it's still showing up in ePubReader's library
 

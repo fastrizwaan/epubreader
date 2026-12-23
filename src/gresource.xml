@@ -267,5 +267,6 @@
     <file>reader/markup.js</file>
     <file>reader/reader.html</file>
     <file>reader/reader.js</file>
+    <file>reader/tts.js</file>
   </gresource>
 </gresources>

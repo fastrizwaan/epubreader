@@ -232,7 +232,16 @@ GObject.registerClass({
         this.emit('opened')
         this._location_button.popup()
     }
-    get ttsPopover() { return this._tts_popover }
+    // a popover can only belong to one button, so move it to the one being clicked
+    shareTTSPopover(button) {
+        const popover = this._tts_popover
+        const buttons = [this._tts_button, button]
+        for (const button of buttons) button.set_create_popup_func(() => {
+            if (button.popover === popover) return
+            for (const other of buttons) if (other !== button) other.popover = null
+            button.popover = popover
+        })
+    }
     get ttsBox() { return this._tts_box }
     get mediaOverlayBox() { return this._media_overlay_box }
     setTTSType(name) {

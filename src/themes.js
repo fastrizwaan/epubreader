@@ -1,5 +1,8 @@
 import Gtk from 'gi://Gtk'
+import Gdk from 'gi://Gdk'
 import GLib from 'gi://GLib'
+import Adw from 'gi://Adw'
+import WebKit from 'gi://WebKit'
 import { gettext as _ } from 'gettext'
 import * as utils from './utils.js'
 
@@ -72,7 +75,41 @@ for (const { file, name } of utils.listDir(pkg.configpath('themes'))) try {
     console.error(e)
 }
 
-export const themeCssProvider = new Gtk.CssProvider()
+const getContrastColor = color => {
+    const { red, green, blue } = utils.RGBA(color)
+    return 0.299 * red + 0.587 * green + 0.114 * blue > 0.55 ? '#000' : '#fff'
+}
+
+// These variables are inherited, so setting them on a window recolors all its
+// widgets, including popovers and dialogs, see
+// https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/css-variables.html
+const getVariables = ({ fg, bg, link }, isDark) => {
+    const mix = percent => `color-mix(in srgb, ${bg} ${100 - percent}%, ${fg})`
+    const surfaces = {
+        'window': bg,
+        'view': bg,
+        'headerbar': bg,
+        'sidebar': mix(5),
+        'secondary-sidebar': mix(3),
+        'card': `color-mix(in srgb, ${fg} 8%, transparent)`,
+        'dialog': mix(3),
+        'popover': mix(7),
+        'thumbnail': mix(7),
+    }
+    return Object.entries(surfaces).map(([name, color]) => `
+            --${name}-bg-color: ${color};
+            --${name}-fg-color: ${fg};`).join('') + `
+            --headerbar-backdrop-color: ${bg};
+            --sidebar-backdrop-color: ${mix(3)};
+            --secondary-sidebar-backdrop-color: ${mix(2)};
+            --active-toggle-bg-color: ${isDark ? mix(25) : bg};
+            --active-toggle-fg-color: ${fg};
+            --accent-bg-color: ${link};
+            --accent-fg-color: ${getContrastColor(link)};
+            --accent-color: ${link};`
+}
+
+const themeCssProvider = new Gtk.CssProvider()
 themeCssProvider.load_from_data(`
     .theme-container .card {
         padding: 9px;
@@ -102,10 +139,68 @@ themeCssProvider.load_from_data(`
             background: ${theme.dark.link};
         }
         .${id} popover highlight, .is-dark .${id} popover highlight {
-            background: @accent_bg_color;
+            background: var(--accent-bg-color);
         }
-    `
+    ` + (theme.name === 'default' ? '' : `
+        .window-${id} {${getVariables(theme.light)}
+        }
+        .window-${id}.is-dark {${getVariables(theme.dark, true)}
+        }
+    `)
 }).join(''), -1)
+
+export const addThemeStyles = () => Gtk.StyleContext.add_provider_for_display(
+    Gdk.Display.get_default(), themeCssProvider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+const viewSettings = utils.settings('viewer.view')
+
+export const getTheme = name => themes.find(theme => theme.name === name) ?? themes[0]
+const getCurrentTheme = () => getTheme(viewSettings?.get_string('theme'))
+
+// call `f` now, and whenever the theme changes, until the widget is destroyed
+const followTheme = (widget, f) => {
+    f(getCurrentTheme())
+    const handler = viewSettings?.connect('changed::theme', () => f(getCurrentTheme()))
+    if (handler) widget.connect('destroy', () => viewSettings.disconnect(handler))
+}
+
+export const themeWindow = window => {
+    const styleManager = Adw.StyleManager.get_default()
+    const updateDark = () => styleManager.dark
+        ? window.add_css_class('is-dark') : window.remove_css_class('is-dark')
+    updateDark()
+    const handler = styleManager.connect('notify::dark', updateDark)
+    window.connect('destroy', () => styleManager.disconnect(handler))
+
+    let lastClass
+    followTheme(window, theme => {
+        if (lastClass) window.remove_css_class(lastClass)
+        lastClass = `window-${theme.id}`
+        window.add_css_class(lastClass)
+    })
+    return window
+}
+
+// for web views that are part of the interface, with a transparent background
+export const themeWebView = webView => {
+    const getStyle = ({ fg, bg, link }) => `html {
+        color: ${fg};
+        --theme-bg: ${bg};
+        --theme-fg: ${fg};
+        --theme-link: ${link};
+        --theme-link-fg: ${getContrastColor(link)};
+    }`
+    const manager = webView.get_user_content_manager()
+    followTheme(webView, theme => {
+        manager.remove_all_style_sheets()
+        if (theme.name === 'default') return
+        manager.add_style_sheet(new WebKit.UserStyleSheet(`${getStyle(theme.light)}
+            @media (prefers-color-scheme: dark) { ${getStyle(theme.dark)} }`,
+            WebKit.UserContentInjectedFrames.ALL_FRAMES,
+            WebKit.UserStyleLevel.AUTHOR, null, null))
+    })
+    return webView
+}
 
 export const invertTheme = ({ light, dark }) => ({ light, dark, inverted: {
     fg: utils.invertColor(dark.fg),

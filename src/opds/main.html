@@ -100,7 +100,7 @@ epubreader-menu {
     display: flex;
     flex-direction: column;
     width: max-content;
-    background: canvas;
+    background: var(--theme-bg, canvas);
     border-radius: 9px;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.03),
         0 1px 3px 1px rgba(0, 0, 0, 0.07),
@@ -219,8 +219,8 @@ button[role="menuitem"] {
     inset-block-end: 0;
     inset-inline-end: 0;
     margin: 18px;
-    background: highlight;
-    color: highlightText;
+    background: var(--theme-link, highlight);
+    color: var(--theme-link-fg, highlightText);
     border-radius: 100%;
     height: min-content;
     width: min-content;
@@ -238,8 +238,8 @@ button[role="menuitem"] {
     }
     #nav:not(:empty) {
         padding: 18px;
-        background: canvas;
-        color: canvasText;
+        background: var(--theme-bg, canvas);
+        color: var(--theme-fg, canvasText);
         box-shadow: inset 0 1px rgba(0, 0, 0, .1);
     }
     #feed:has(#nav:not(:empty)):not(:has(#nav:target)) {
@@ -452,9 +452,9 @@ opds-pub-full > [slot="actions"]:has([data-rel$="sample"]:first-child) > :not([d
 opds-pub-full > [slot="actions"]:not(:has([data-rel$="sample"]:first-child)) > button:first-child,
 opds-pub-full > [slot="actions"]:not(:has([data-rel$="sample"]:first-child)) > *:first-child > button,
 opds-pub-full > [slot="actions"]:not(:has([data-rel$="sample"]:first-child)) > *:first-child > epubreader-menubutton > button {
-    color: highlighttext;
-    --shade: highlight;
-    --raised: color-mix(in srgb, var(--shade), highlighttext 10%);
+    color: var(--theme-link-fg, highlightText);
+    --shade: var(--theme-link, highlight);
+    --raised: color-mix(in srgb, var(--shade), var(--theme-link-fg, highlightText) 10%);
     --pressed: color-mix(in srgb, var(--shade), transparent 20%);
 }
 
@@ -590,7 +590,7 @@ opds-pub-full > [slot="actions"]:not(:has([data-rel$="sample"]:first-child)) > *
         border-radius: 4px;
     }
     h1 a:focus-visible:before {
-        outline: 2px solid highlight;
+        outline: 2px solid var(--theme-link, highlight);
     }
     </style>
     <slot name="image"></slot>

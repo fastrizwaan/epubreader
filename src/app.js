@@ -8,6 +8,7 @@ import WebKit from 'gi://WebKit'
 import { gettext as _, ngettext } from 'gettext'
 import { vprintf } from './format.js'
 import * as utils from './utils.js'
+import { addThemeStyles, themeWindow } from './themes.js'
 import { Library } from './library.js'
 import { BookViewer, importFiles } from './book-viewer.js'
 
@@ -90,13 +91,7 @@ const ApplicationWindow = GObject.registerClass({
             content: new Adw.ToastOverlay({ child: this.#stack }),
         })
 
-        const styleManager = Adw.StyleManager.get_default()
-        if (styleManager.dark) this.add_css_class('is-dark')
-        const handler = styleManager.connect('notify::dark', ({ dark }) => {
-            if (dark) this.add_css_class('is-dark')
-            else this.remove_css_class('is-dark')
-        })
-        this.connect('destroy', () => styleManager.disconnect(handler))
+        themeWindow(this)
 
         utils.addMethods(this, {
             actions: [
@@ -136,12 +131,12 @@ const ApplicationWindow = GObject.registerClass({
         dialog.present(this)
     }
     actionDialog() {
-        const window = new Adw.Window({
+        const window = themeWindow(new Adw.Window({
             modal: true,
             transient_for: this.root,
             content: new Adw.ToolbarView(),
             default_width: 400,
-        })
+        }))
         window.add_controller(utils.addShortcuts({ 'Escape|<ctrl>w': () => window.close() }))
         const header = new Adw.HeaderBar({
             show_title: false,
@@ -284,6 +279,7 @@ export const Application = GObject.registerClass({
         if (pkg.useResource) theme.add_resource_path(pkg.modulepath('/icons'))
         else theme.add_search_path(pkg.modulepath('/icons'))
 
+        addThemeStyles()
         const cssProvider = new Gtk.CssProvider()
         cssProvider.load_from_data(`
             gridview {
@@ -315,10 +311,10 @@ export const Application = GObject.registerClass({
                 padding: 1px;
                 background-clip: content-box;
                 border-radius: 9999px;
-                box-shadow: inset 0 0 0 1px @borders;
+                box-shadow: inset 0 0 0 1px var(--border-color);
             }
             checkbutton.theme-selector:checked {
-                box-shadow: inset 0 0 0 2px @theme_selected_bg_color;
+                box-shadow: inset 0 0 0 2px var(--accent-bg-color);
             }
             checkbutton.theme-selector.follow {
                 background-image: linear-gradient(to bottom right, #fff 49.99%, #202020 50.01%);
@@ -341,8 +337,8 @@ export const Application = GObject.registerClass({
             }
             checkbutton.theme-selector radio:checked {
                 -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
-                background-color: @theme_selected_bg_color;
-                color: @theme_selected_fg_color;
+                background-color: var(--accent-bg-color);
+                color: var(--accent-fg-color);
             }
 
             .card-sidebar {
@@ -390,7 +386,7 @@ export const Application = GObject.registerClass({
             }
             .book-list row {
                 margin-top: -1px;
-                border-top: 1px solid @borders;
+                border-top: 1px solid var(--border-color);
             }
             /* set min-width to 1px,
                so we can have variable width progress bars a la Kindle */

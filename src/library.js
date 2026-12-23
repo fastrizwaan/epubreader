@@ -9,6 +9,7 @@ import Pango from 'gi://Pango'
 import cairo from 'gi://cairo'
 import { gettext as _ } from 'gettext'
 import * as utils from './utils.js'
+import { themeWebView } from './themes.js'
 import * as format from './format.js'
 import { exportAnnotations } from './annotations.js'
 import { formatLanguageMap, formatAuthors, makeBookInfoWindow } from './book-info.js'
@@ -323,6 +324,7 @@ GObject.registerClass({
     },
 }, class extends Gtk.Stack {
     #done = false
+    #loading = false
     #filter = new Gtk.CustomFilter()
     #filterModel = utils.connect(new Gtk.FilterListModel({ filter: this.#filter }),
         { 'items-changed': () => this.#update() })
@@ -355,11 +357,16 @@ GObject.registerClass({
         show()
     }
     #checkAdjustment(adj) {
-        if (this.#done) return
+        if (this.#done || this.#loading) return
         if (adj.value + adj.page_size * 1.5 >= adj.upper) {
-            const done = this.emit('load-more')
-            if (done) this.#done = true
-            else utils.wait(10).then(() => this.#checkAdjustment(adj))
+            // the adjustment changes while the grid is being allocated,
+            // when it's not possible to add items to it
+            this.#loading = true
+            utils.wait(10).then(() => {
+                this.#loading = false
+                if (this.emit('load-more')) this.#done = true
+                else this.#checkAdjustment(adj)
+            })
         }
     }
     #update() {
@@ -509,7 +516,6 @@ GObject.registerClass({
                 enable_write_console_messages_to_stdout: true,
                 enable_developer_extras: true,
                 enable_back_forward_navigation_gestures: false,
-                enable_hyperlink_auditing: false,
                 enable_html5_database: false,
                 enable_html5_local_storage: false,
                 enable_javascript_markup: false,
@@ -578,6 +584,7 @@ GObject.registerClass({
             this.actionGroup.lookup_action('forward').enabled = webView.can_go_forward()
         })
         webView.set_background_color(new Gdk.RGBA())
+        themeWebView(webView)
         this.child = webView
     }
     load(url, isSearch) {

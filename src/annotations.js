@@ -4,6 +4,7 @@ import Gio from 'gi://Gio'
 import GObject from 'gi://GObject'
 import { gettext as _, ngettext } from 'gettext'
 import * as utils from './utils.js'
+import { themeWindow } from './themes.js'
 import * as CFI from './foliate-js/epubcfi.js'
 import { vprintf, locales } from './format.js'
 
@@ -571,6 +572,7 @@ const ImportDialog = GObject.registerClass({
 }, class extends Adw.Window {
     constructor(params) {
         super(params)
+        themeWindow(this)
         const respond = () => {
             this.emit('response')
             this.close()

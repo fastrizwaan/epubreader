@@ -144,7 +144,7 @@ customElements.define('opds-pub-full', class extends HTMLElement {
                 overflow-wrap: anywhere;
             }
             a:any-link {
-                color: highlight;
+                color: var(--theme-link, highlight);
             }`)
             doc.adoptedStyleSheets = [sheet]
             const updateHeight = () => frame.style.height =

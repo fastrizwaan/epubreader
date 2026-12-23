@@ -71,7 +71,7 @@
           <property name="hexpand">True</property>
           <property name="adjustment">
             <object class="GtkAdjustment">
-              <property name="lower">-100</property>
+              <property name="lower">-50</property>
               <property name="upper">100</property>
               <property name="step-increment">5</property>
               <property name="page-increment">10</property>
@@ -83,39 +83,6 @@
           </marks>
           <layout>
             <property name="row">2</property>
-            <property name="column">1</property>
-          </layout>
-        </object>
-      </child>
-      <child>
-        <object class="GtkLabel">
-          <property name="label" translatable="yes">Pitch</property>
-          <property name="xalign">0</property>
-          <layout>
-            <property name="row">3</property>
-            <property name="column">0</property>
-          </layout>
-        </object>
-      </child>
-      <child>
-        <object class="GtkScale" id="tts-pitch-scale">
-          <property name="draw-value">False</property>
-          <property name="width-request">200</property>
-          <property name="hexpand">True</property>
-          <property name="adjustment">
-            <object class="GtkAdjustment">
-              <property name="lower">-100</property>
-              <property name="upper">100</property>
-              <property name="step-increment">5</property>
-              <property name="page-increment">10</property>
-              <property name="value">0</property>
-            </object>
-          </property>
-          <marks>
-            <mark value="0"/>
-          </marks>
-          <layout>
-            <property name="row">3</property>
             <property name="column">1</property>
           </layout>
         </object>

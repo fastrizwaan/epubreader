@@ -19,7 +19,7 @@ import { AnnotationPopover, importAnnotations, exportAnnotations } from './annot
 import { SelectionPopover } from './selection-tools.js'
 import { ImageViewer } from './image-viewer.js'
 import { formatLanguageMap, formatAuthors, makeBookInfoWindow } from './book-info.js'
-import { themes, invertTheme, themeCssProvider } from './themes.js'
+import { themes, getTheme, invertTheme, themeWindow } from './themes.js'
 import { dataStore, BookData } from './data.js'
 
 // for use in the WebView
@@ -169,7 +169,6 @@ GObject.registerClass({
             enable_write_console_messages_to_stdout: true,
             enable_developer_extras: true,
             enable_back_forward_navigation_gestures: false,
-            enable_hyperlink_auditing: false,
             enable_html5_database: false,
             enable_html5_local_storage: false,
             enable_smooth_scrolling: false,
@@ -318,7 +317,7 @@ GObject.registerClass({
         })
         if (!this.#bookReady) return
         const view = this.viewSettings
-        const theme = themes.find(theme => theme.name === view.theme) ?? themes[0]
+        const theme = getTheme(view.theme)
         await this.#exec('reader.setAppearance', {
             layout: {
                 gap: view.gap,
@@ -404,11 +403,14 @@ GObject.registerClass({
     addAnnotation(x) { return this.#exec('reader.view.addAnnotation', x) }
     deleteAnnotation(x) { return this.#exec('reader.view.deleteAnnotation', x) }
     print() { return this.#exec('reader.print') }
-    initTTS(x) { return this.#exec('reader.initTTS', x) }
+    initTTS() { return this.#exec('reader.initTTS') }
+    ttsClear() { return this.#exec('reader.ttsClear') }
     ttsStart() { return this.#exec('reader.view.tts.start') }
     ttsPrev(x) { return this.#exec('reader.view.tts.prev', x) }
     ttsNext(x) { return this.#exec('reader.view.tts.next', x) }
     ttsResume() { return this.#exec('reader.view.tts.resume') }
+    ttsNextSection() { return this.#exec('reader.ttsNextSection') }
+    ttsPeek() { return this.#exec('reader.view.tts.peek') }
     ttsSetMark(x) { return this.#exec('reader.view.tts.setMark', x) }
     mediaOverlayStart() { return this.#exec('reader.view.startMediaOverlay') }
     mediaOverlayPause() { return this.#exec('reader.view.mediaOverlay.pause') }
@@ -536,7 +538,7 @@ export const BookViewer = GObject.registerClass({
     #data
     constructor(params) {
         super(params)
-        this._header_tts_button.popover = this._navbar.ttsPopover
+        this._navbar.shareTTSPopover(this._header_tts_button)
         utils.connect(this._view, {
             'book-error': (_, x) => this.#onError(x),
             'book-ready': (_, x) => this.#onBookReady(x).catch(e => console.error(e)),
@@ -563,11 +565,9 @@ export const BookViewer = GObject.registerClass({
             this._zoom_button.label = format.percent(webView.zoom_level))
         this._zoom_button.label = format.percent(this._view.webView.zoom_level)
 
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(),
-            themeCssProvider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         let lastThemeClass
         const recolorUI = view => {
-            const theme = themes.find(theme => theme.name === view.theme) ?? themes[0]
+            const theme = getTheme(view.theme)
             const name = theme.id
             if (lastThemeClass) {
                 this._sidebar.parent.remove_css_class('sidebar-' + lastThemeClass)
@@ -716,16 +716,17 @@ export const BookViewer = GObject.registerClass({
 
         // TTS
         utils.connect(this._navbar.tts_box, {
-            'init': () => this._view.initTTS('sentence'),
+            'init': () => this._view.initTTS(),
             'start': () => this._view.ttsStart(),
             'resume': () => this._view.ttsResume(),
             'backward': () => this._view.ttsPrev(),
             'forward': () => this._view.ttsNext(),
+            'peek': () => this._view.ttsPeek(),
+            'clear': () => this._view.ttsClear(),
             'backward-paused': () => this._view.ttsPrev(true),
             'forward-paused': () => this._view.ttsNext(true),
             'highlight': (_, mark) => this._view.ttsSetMark(mark),
-            // FIXME: check if at end
-            'next-section': () => this._view.next().then(() => true),
+            'next-section': () => this._view.ttsNextSection(),
         })
         utils.connect(this._navbar.media_overlay_box, {
             'start': () => this._view.mediaOverlayStart(),
@@ -975,10 +976,10 @@ export const BookViewer = GObject.registerClass({
         const pixbuf = utils.base64ToPixbuf(base64)
         const bytes = GLib.base64_decode(base64)
         const title = this.#book.metadata?.title
-        const win = new Adw.Window({
+        const win = themeWindow(new Adw.Window({
             content: new Adw.ToastOverlay(),
             title: title ? format.vprintf(_('Image from “%s”'), [title]) : _('Image'),
-        })
+        }))
         win.content.child = utils.connect(new ImageViewer({ pixbuf }), {
             'copy': () => {
                 utils.getClipboard().set_content(Gdk.ContentProvider

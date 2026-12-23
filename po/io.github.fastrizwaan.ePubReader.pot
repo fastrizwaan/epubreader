@@ -587,7 +587,9 @@ msgid "Text-to-Speech Error"
 msgstr ""
 
 #: src/tts.js:118
-msgid "Make sure Speech Dispatcher is installed and working on your system"
+msgid ""
+"The speech engine failed. Piper voices need an internet connection the first "
+"time they are used."
 msgstr ""
 
 #: src/utils.js:168

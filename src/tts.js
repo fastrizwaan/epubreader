@@ -23,14 +23,18 @@ GObject.registerClass({
             return_type: GObject.TYPE_JSOBJECT,
         },
         'next-section': { return_type: GObject.TYPE_JSOBJECT },
+        'peek': { return_type: GObject.TYPE_JSOBJECT },
+        'clear': {},
     },
     InternalChildren: [
         'tts-provider-dropdown', 'tts-voice-dropdown',
-        'tts-rate-scale', 'tts-pitch-scale',
+        'tts-rate-scale',
         'media-buttons', 'play-button',
     ],
 }, class extends Gtk.Box {
     #state = 'stopped'
+    #settings = utils.settings('tts')
+    #updatingVoices = false
     defaultWidget = this._play_button
     constructor(params) {
         super(params)
@@ -39,36 +43,57 @@ GObject.registerClass({
         }))
         utils.setDirection(this._media_buttons, Gtk.TextDirection.LTR)
 
+        if (this.#settings?.get_string('provider') === 'piper')
+            this._tts_provider_dropdown.selected = 1
+        this._tts_rate_scale.set_value(this.#settings?.get_double('rate') ?? 0)
+
         this._tts_provider_dropdown.connect('notify::selected', () => {
             this.stop()
-            const backend = this._tts_provider_dropdown.selected === 0 ? 'kokoro' : 'piper'
-            ttsClient.setBackend(backend).then(() => this.#updateVoices())
+            this.#settings?.set_string('provider', this.#provider)
+            this.#updateVoices()
         })
         this._tts_voice_dropdown.connect('notify::selected', () => {
+            if (this.#updatingVoices) return
             const voice = this._tts_voice_dropdown.selected_item?.get_string()
-            if (voice) ttsClient.setVoice?.(voice)
+            if (!voice) return
+            ttsClient.setVoice(voice)
+            this.#settings?.set_string(`${this.#provider}-voice`, voice)
         })
 
-        this.#connectScale(this._tts_rate_scale, rate => ttsClient.setRate(rate))
-        this.#connectScale(this._tts_pitch_scale, pitch => ttsClient.setPitch(pitch))
+        this.#connectScale(this._tts_rate_scale, rate => {
+            this.#settings?.set_double('rate', rate)
+            return ttsClient.setRate(rate)
+        })
 
+        ttsClient.setRate(this._tts_rate_scale.get_value()).catch(e => console.error(e))
         this.#updateVoices()
     }
     get currentClient() {
         return ttsClient
     }
+    get #provider() {
+        return this._tts_provider_dropdown.selected === 1 ? 'piper' : 'kokoro'
+    }
     async #updateVoices() {
         try {
-            const voices = await ttsClient.listSynthesisVoices()
-            const model = new Gtk.StringList()
-            for (const v of voices) model.append(v.name)
-            this._tts_voice_dropdown.model = model
+            const provider = this.#provider
+            await ttsClient.setBackend(provider)
+            const voices = (await ttsClient.listSynthesisVoices()).map(v => v.name)
+            // changed again in the meantime
+            if (provider !== this.#provider) return
+            const saved = voices.indexOf(this.#settings?.get_string(`${provider}-voice`))
+            // changing the model selects the first voice, which isn't the user's choice
+            this.#updatingVoices = true
+            this._tts_voice_dropdown.model = Gtk.StringList.new(voices)
             if (voices.length > 0) {
-                this._tts_voice_dropdown.selected = 0
-                ttsClient.setVoice?.(voices[0].name)
+                const index = Math.max(0, saved)
+                this._tts_voice_dropdown.selected = index
+                ttsClient.setVoice(voices[index])
             }
         } catch (e) {
             console.error('Failed to update voices:', e)
+        } finally {
+            this.#updatingVoices = false
         }
     }
     #connectScale(scale, f) {
@@ -96,8 +121,18 @@ GObject.registerClass({
     async #speak(ssml) {
         this.state = 'playing'
         ssml = await ssml
-        if (!ssml && await this.emit('next-section')) return this.forward()
-        const iter = await this.currentClient.speak(ssml)
+        if (!ssml) {
+            if (await this.emit('next-section')) return this.forward()
+            // reached the end of the book
+            this.state = 'stopped'
+            this.emit('clear')
+            return
+        }
+        // get the next paragraph so that it can be synthesized in advance
+        const next = await Promise.resolve(this.emit('peek')).catch(e => console.error(e))
+        // might have been stopped in the meantime
+        if (this.state !== 'playing') return
+        const iter = await this.currentClient.speak(ssml, next)
         let state
         for await (const { mark, message } of iter) {
             if (mark) await this.emit('highlight', mark)
@@ -125,6 +160,7 @@ GObject.registerClass({
     }
     stop() {
         this.state = 'stopped'
+        this.emit('clear')
         this.currentClient.stop().catch(e => this.error(e))
     }
     backward() {
@@ -145,7 +181,7 @@ GObject.registerClass({
         this.state = 'stopped'
         console.error(e)
         this.root.error(_('Text-to-Speech Error'),
-            _('Make sure Speech Dispatcher is installed and working on your system'))
+            _('The speech engine failed. Piper voices need an internet connection the first time they are used.'))
     }
     kill() {
         this.emit = () => { }
