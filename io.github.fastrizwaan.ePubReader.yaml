@@ -1,6 +1,6 @@
 app-id: io.github.fastrizwaan.ePubReader
 runtime: org.gnome.Platform
-runtime-version: '49'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: epubreader
 finish-args:
@@ -11,7 +11,6 @@ finish-args:
   - --socket=wayland
   - --socket=pulseaudio
   - --filesystem=host
-  - --filesystem=xdg-run/speech-dispatcher:ro
   - --add-policy=Tracker3.dbus:org.freedesktop.Tracker3.Miner.Files=tracker:Documents
 
 modules:
@@ -34,14 +33,14 @@ modules:
       - pip3 install --prefix=/app numpy*.whl
     sources:
       - type: file
-        url: https://files.pythonhosted.org/packages/04/dc/46066ce18d01645541f0186877377b9371b8fa8017fa8262002b4ef22612/numpy-2.4.2-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
-        sha256: d0d9b7c93578baafcbc5f0b83eaf17b79d345c6f36917ba0c67f45226911d499
+        url: https://files.pythonhosted.org/packages/5d/6c/7f237821c9642fb2a04d2f1e88b4295677144ca93285fd76eff3bcba858d/numpy-2.4.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+        sha256: bba37bc29d4d85761deed3954a1bc62be7cf462b9510b51d367b769a8c8df325
         only-arches: [x86_64]
         x-checker-data: {type: pypi, name: numpy, packagetype: bdist_wheel}
 
       - type: file
-        url: https://files.pythonhosted.org/packages/19/fb/cbfdbfa3057a10aea5422c558ac57538e6acc87ec1669e666d32ac198da7/numpy-2.4.2-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
-        sha256: c3cd545784805de05aafe1dde61752ea49a359ccba9760c1e5d1c88a93bbf2b7
+        url: https://files.pythonhosted.org/packages/09/63/c66418c2e0268a31a4cf8a8b512685748200f8e8e8ec6c507ce14e773529/numpy-2.4.2-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
+        sha256: d30291931c915b2ab5717c2974bb95ee891a1cf22ebc16a8006bd59cd210d40a
         only-arches: [aarch64]
         x-checker-data: {type: pypi, name: numpy, packagetype: bdist_wheel}        
   - name:  espeakng_loader
@@ -120,19 +119,6 @@ modules:
         name: flatbuffers
         packagetype: bdist_wheel
         
-  - name: humanfriendly
-    buildsystem: simple
-    build-commands: 
-    - pip3 install --prefix=/app humanfriendly*.whl
-    sources:
-    - type: file
-      url: https://files.pythonhosted.org/packages/f0/0f/310fb31e39e2d734ccaa2c0fb981ee41f7bd5056ce9bc29b2248bd569169/humanfriendly-10.0-py2.py3-none-any.whl
-      sha256: 1697e1a8a8f550fd43c2865cd84542fc175a61dcb779b6fee18cf6b6ccba1477
-      x-checker-data:
-        type: pypi
-        name: humanfriendly
-        packagetype: bdist_wheel
-
   - name: dlinfo
     buildsystem: simple
     build-commands: 
@@ -153,8 +139,8 @@ modules:
     - pip3 install --prefix=/app  rpds_py*.whl
     sources:
       - type: file
-        url: https://files.pythonhosted.org/packages/b7/de/f7192e12b21b9e9a68a6d0f249b4af3fdcdff8418be0767a627564afa1f1/rpds_py-0.30.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
-        sha256: 9027da1ce107104c50c81383cae773ef5c24d296dd11c99e2629dbd7967a20c6
+        url: https://files.pythonhosted.org/packages/ce/81/9a91c0111ce1758c92516a3e44776920b579d9a7c09b2b06b642d4de3f0f/rpds_py-0.30.0-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+        sha256: 47e77dc9822d3ad616c3d5759ea5631a75e5809d5a28707744ef79d7a1bcfcad
         only-arches:
           - x86_64
         x-checker-data:
@@ -162,8 +148,8 @@ modules:
           name: rpds-py
           packagetype: bdist_wheel
       - type: file
-        url: https://files.pythonhosted.org/packages/58/70/faed8186300e3b9bdd138d0273109784eea2396c68458ed580f885dfe7ad/rpds_py-0.30.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
-        sha256: 2771c6c15973347f50fece41fc447c054b7ac2ae0502388ce3b6738cd366e3d4
+        url: https://files.pythonhosted.org/packages/bf/c4/76eb0e1e72d1a9c4703c69607cec123c29028bff28ce41588792417098ac/rpds_py-0.30.0-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl
+        sha256: f251c812357a3fed308d684a5079ddfb9d933860fc6de89f2b7ab00da481e65f
         only-arches:
           - aarch64
         x-checker-data:
@@ -320,19 +306,6 @@ modules:
   
   
   
-  - name: tqdm
-    buildsystem: simple
-    build-commands: 
-    - pip3 install --prefix=/app tqdm*.whl
-    sources:
-    - type: file
-      url: https://files.pythonhosted.org/packages/d0/30/dc54f88dd4a2b5dc8a0279bdd7270e735851848b762aeb1c1184ed1f6b14/tqdm-4.67.1-py3-none-any.whl
-      sha256: 26445eca388f82e72884e0d580d5464cd801a3ea01e63e5601bdff9ba6a48de2
-      x-checker-data:
-        type: pypi
-        name: tqdm
-        packagetype: bdist_wheel
-        
   - name: joblib
     buildsystem: simple
     build-commands: 
@@ -346,19 +319,6 @@ modules:
         name: joblib
         packagetype: bdist_wheel
         
-  - name: click
-    buildsystem: simple
-    build-commands: 
-    - pip3 install --prefix=/app click*.whl
-    sources:
-    - type: file
-      url: https://files.pythonhosted.org/packages/85/32/10bb5764d90a8eee674e9dc6f4db6a0ab47c8c4d0d83c27f7c39ac415a4d/click-8.2.1-py3-none-any.whl
-      sha256: 61a3265b914e850b85317d0b3109c7f8cd35a670f963866005d6ef1d5175a12b
-      x-checker-data:
-        type: pypi
-        name: click
-        packagetype: bdist_wheel
-
   - name: urllib3
     buildsystem: simple
     build-commands: 
@@ -418,19 +378,6 @@ modules:
 
                                 
 
-  - name: urllib3
-    buildsystem: simple
-    build-commands: 
-    - pip3 install --prefix=/app urllib3*.whl
-    sources:
-    - type: file
-      url: https://files.pythonhosted.org/packages/6b/11/cc635220681e93a0183390e26485430ca2c7b5f9d33b15c74c2861cb8091/urllib3-2.4.0-py3-none-any.whl
-      sha256: 4e16665048960a0900c702d4a66415956a584919c03361cac9f1df5c5dd7e813
-      x-checker-data:
-        type: pypi
-        name: urllib3
-        packagetype: bdist_wheel 
-                                                                                                        
   - name: requests
     buildsystem: simple
     build-commands: 
@@ -489,8 +436,8 @@ modules:
     - pip3 install --prefix=/app regex*.whl
     sources:
       - type: file
-        url: https://files.pythonhosted.org/packages/12/2f/049901def913954e640d199bbc6a7ca2902b6aeda0e5da9d17f114100ec2/regex-2026.2.28-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
-        sha256: e61eea47230eba62a31f3e8a0e3164d0f37ef9f40529fb2c79361bc6b53d2a92
+        url: https://files.pythonhosted.org/packages/c7/7a/a8f5e0561702b25239846a16349feece59712ae20598ebb205580332a471/regex-2026.2.28-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+        sha256: dc8ed8c3f41c27acb83f7b6a9eb727a73fc6663441890c5cb3426a5f6a91ce7d
         only-arches:
           - x86_64
         x-checker-data:
@@ -498,8 +445,8 @@ modules:
           name: regex
           packagetype: bdist_wheel
       - type: file
-        url: https://files.pythonhosted.org/packages/1d/1b/7cc3b7af4c244c204b7a80924bd3d85aecd9ba5bc82b485c5806ee8cda9e/regex-2026.2.28-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
-        sha256: fb4db2f17e6484904f986c5a657cec85574c76b5c5e61c7aae9ffa1bc6224f95
+        url: https://files.pythonhosted.org/packages/eb/26/ee53117066a30ef9c883bf1127eece08308ccf8ccd45c45a966e7a665385/regex-2026.2.28-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl
+        sha256: 09500be324f49b470d907b3ef8af9afe857f5cca486f853853f7945ddbf75911
         only-arches:
           - aarch64
         x-checker-data:
@@ -509,20 +456,6 @@ modules:
 
 
         
-  - name: nltk
-    buildsystem: simple
-    build-commands: 
-    - pip3 install --prefix=/app nltk*.whl
-    sources:
-    - type: file
-      url: https://files.pythonhosted.org/packages/4d/66/7d9e26593edda06e8cb531874633f7c2372279c3b0f46235539fe546df8b/nltk-3.9.1-py3-none-any.whl
-      sha256: 4fa26829c5b00715afe3061398a8989dc643b92ce7dd93fb4585a70930d168a1
-      x-checker-data:
-        type: pypi
-        name: nltk
-        packagetype: bdist_wheel
-        
-
   - name: segments
     buildsystem: simple
     build-commands: 
@@ -550,45 +483,6 @@ modules:
           name: typing-extensions
           packagetype: bdist_wheel
 
-  - name: networkx
-    buildsystem: simple
-    build-commands:
-      - pip3 install --prefix=/app networkx*.whl
-    sources:
-      - type: file
-        url: https://files.pythonhosted.org/packages/eb/8d/776adee7bbf76365fdd7f2552710282c79a4ead5d2a46408c9043a2b70ba/networkx-3.5-py3-none-any.whl
-        sha256: 0030d386a9a06dee3565298b4a734b68589749a544acbb6c412dc9e2489ec6ec
-        x-checker-data:
-          type: pypi
-          name: networkx
-          packagetype: bdist_wheel
-
-  - name: fsspec
-    buildsystem: simple
-    build-commands:
-      - pip3 install --prefix=/app fsspec*.whl
-    sources:
-      - type: file
-        url: https://files.pythonhosted.org/packages/2f/e0/014d5d9d7a4564cf1c40b5039bc882db69fd881111e03ab3657ac0b218e2/fsspec-2025.7.0-py3-none-any.whl
-        sha256: 8b012e39f63c7d5f10474de957f3ab793b47b45ae7d39f2fb735f8bbe25c0e21
-        x-checker-data:
-          type: pypi
-          name: fsspec
-          packagetype: bdist_wheel
-          
-  - name: filelock
-    buildsystem: simple
-    build-commands: 
-    - pip3 install --prefix=/app filelock*.whl
-    sources:
-    - type: file
-      url: https://files.pythonhosted.org/packages/42/14/42b2651a2f46b022ccd948bca9f2d5af0fd8929c4eec235b8d6d844fbe67/filelock-3.19.1-py3-none-any.whl
-      sha256: d38e30481def20772f5baf097c122c3babc4fcdb7e14e57049eb9d88c6dc017d
-      x-checker-data:
-        type: pypi
-        name: filelock
-        packagetype: bdist_wheel
-                        
   - name: phonemizer-fork
     buildsystem: simple
     build-commands: 
@@ -609,8 +503,8 @@ modules:
     - pip3 install --prefix=/app onnxruntime*.whl
     sources:
       - type: file
-        url: https://files.pythonhosted.org/packages/34/fc/c9182a3e1ab46940dd4f30e61071f59eee8804c1f641f37ce6e173633fb6/onnxruntime-1.24.3-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
-        sha256: df8e70e732fe26346faaeec9147fa38bef35d232d2495d27e93dd221a2d473a9
+        url: https://files.pythonhosted.org/packages/cf/14/c6fb84980cec8f682a523fcac7c2bdd6b311e7f342c61ce48d3a9cb87fc6/onnxruntime-1.24.3-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+        sha256: e104d33a409bf6e3f30f0e8198ec2aaf8d445b8395490a80f6e6ad56da98e400
         only-arches:
           - x86_64
         x-checker-data:
@@ -618,8 +512,8 @@ modules:
           name: onnxruntime
           packagetype: bdist_wheel
       - type: file
-        url: https://files.pythonhosted.org/packages/dd/25/8b444f463c1ac6106b889f6235c84f01eec001eaf689c3eff8c69cf48fae/onnxruntime-1.24.3-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
-        sha256: 1fd2ec7bb0fabe42f55e8337cfc9b1969d0d14622711aac73d69b4bd5abb5ed7
+        url: https://files.pythonhosted.org/packages/bb/4a/4b56757e51a56265e8c56764d9c36d7b435045e05e3b8a38bedfc5aedba3/onnxruntime-1.24.3-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
+        sha256: d48f36c87b25ab3b2b4c88826c96cf1399a5631e3c2c03cc27d6a1e5d6b18eb4
         only-arches:
           - aarch64
         x-checker-data:
@@ -655,7 +549,8 @@ modules:
   - name: kokoro_onnx
     buildsystem: simple
     build-commands: 
-    - pip3 install --prefix=/app kokoro_onnx*.whl
+    # 0.4.9 (and newer) declare Python <3.14, but GNOME 51 ships 3.14.
+    - pip3 install --prefix=/app --ignore-requires-python kokoro_onnx*.whl
     sources:
     - type: file
       url: https://files.pythonhosted.org/packages/fd/00/48311d88757b160634af7626324fe8a95cae186952bf25baad831381d50f/kokoro_onnx-0.4.9-py3-none-any.whl
@@ -664,17 +559,6 @@ modules:
         type: pypi
         name: kokoro_onnx
         packagetype: bdist_wheel 
-
-  - name: alsa-utils
-    buildsystem: simple
-    build-commands:
-      - ./configure --prefix=/app --disable-alsactl --with-udev-rules-dir=/app/lib/udev/rules.d
-      - make
-      - make -C aplay install
-    sources:
-      - type: archive
-        url: https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.12.tar.bz2
-        sha256: 98bc6677d0c0074006679051822324a0ab0879aea558a8f68b511780d30cd924
 
   - name: pycparser
     buildsystem: simple
@@ -695,8 +579,8 @@ modules:
     - pip3 install --prefix=/app cffi*.whl
     sources:
       - type: file
-        url: https://files.pythonhosted.org/packages/98/df/0a1755e750013a2081e863e7cd37e0cdd02664372c754e5560099eb7aa44/cffi-2.0.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
-        sha256: c8d3b5532fc71b7a77c09192b4a5a200ea992702734a2e9279a37f2478236f26
+        url: https://files.pythonhosted.org/packages/47/d9/d83e293854571c877a92da46fdec39158f8d7e68da75bf73581225d28e90/cffi-2.0.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+        sha256: afb8db5439b81cf9c9d0c80404b60c3cc9c3add93e114dcae767f1477cb53775
         only-arches:
           - x86_64
         x-checker-data:
@@ -704,8 +588,8 @@ modules:
           name: cffi
           packagetype: bdist_wheel
       - type: file
-        url: https://files.pythonhosted.org/packages/a9/f5/a2c23eb03b61a0b8747f211eb716446c826ad66818ddc7810cc2cc19b3f2/cffi-2.0.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl
-        sha256: d48a880098c96020b02d5a1f7d9251308510ce8858940e6fa99ece33f610838b
+        url: https://files.pythonhosted.org/packages/d6/43/0e822876f87ea8a4ef95442c3d766a06a51fc5298823f884ef87aaad168c/cffi-2.0.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl
+        sha256: 24b6f81f1983e6df8db3adc38562c83f7d4a0c36162885ec7f7b77c7dcbec97b
         only-arches:
           - aarch64
         x-checker-data:
