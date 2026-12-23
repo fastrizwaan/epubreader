@@ -52,6 +52,36 @@ export const themes = [
         light: { fg: '#2e3440', bg: '#eceff4', link: '#5e81ac' },
         dark: { fg: '#d8dee9', bg: '#2e3440', link: '#88c0d0' },
     },
+    {
+        name: 'green', label: _('Green'),
+        light: { fg: '#111111', bg: '#8acf00', link: '#003fa3' },
+        dark: { fg: '#6ea500', bg: '#0f0f0f', link: '#4fc3f7' },
+    },
+    {
+        name: 'turmeric', label: _('Turmeric'),
+        light: { fg: '#28282c', bg: '#ffcf00', link: '#0a4fa8' },
+        dark: { fg: '#cca500', bg: '#242427', link: '#64b5f6' },
+    },
+    {
+        name: 'purple-gold', label: _('Purple Gold'),
+        light: { fg: '#451843', bg: '#ffcf00', link: '#a3123f' },
+        dark: { fg: '#cca500', bg: '#3e153c', link: '#ff8fc7' },
+    },
+    {
+        name: 'green2', label: _('Green2'),
+        light: { fg: '#004b01', bg: '#8acf00', link: '#003fa3' },
+        dark: { fg: '#7cba00', bg: '#004300', link: '#4dd0e1' },
+    },
+    {
+        name: 'blue-yellow', label: _('Blue Yellow'),
+        light: { fg: '#010745', bg: '#fbfc33', link: '#b3203a' },
+        dark: { fg: '#c8c928', bg: '#00063e', link: '#5cc8ff' },
+    },
+    {
+        name: 'blue-black', label: _('Blue Black'),
+        light: { fg: '#050505', bg: '#71cfef', link: '#7a1fa2' },
+        dark: { fg: '#5aa5bf', bg: '#040404', link: '#ffb74d' },
+    },
 ]
 
 for (const { file, name } of utils.listDir(pkg.configpath('themes'))) try {

@@ -582,6 +582,30 @@ msgstr ""
 msgid "Nord"
 msgstr ""
 
+#: src/themes.js:56
+msgid "Green"
+msgstr ""
+
+#: src/themes.js:61
+msgid "Turmeric"
+msgstr ""
+
+#: src/themes.js:66
+msgid "Purple Gold"
+msgstr ""
+
+#: src/themes.js:71
+msgid "Green2"
+msgstr ""
+
+#: src/themes.js:76
+msgid "Blue Yellow"
+msgstr ""
+
+#: src/themes.js:81
+msgid "Blue Black"
+msgstr ""
+
 #: src/tts.js:117
 msgid "Text-to-Speech Error"
 msgstr ""
