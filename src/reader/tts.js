@@ -181,28 +181,34 @@ export class TTS {
         this.#current = from
         return this.#getSSML(index, from)
     }
-    #move(index, dir, paused) {
-        const ssml = this.#goTo(this.#find(index, dir))
-        if (ssml && paused) {
-            const sentences = this.#getSentences(this.#index)
-            const range = sentences[0].range.cloneRange()
-            const { endContainer, endOffset } = sentences.at(-1).range
-            range.setEnd(endContainer, endOffset)
-            this.highlight(range)
-        }
-        return ssml
-    }
     start() {
-        return this.#move(0, 1)
+        return this.#goTo(this.#find(0, 1))
     }
     resume() {
         return this.#index < 0 ? this.start() : this.#goTo(this.#index, this.#current)
     }
-    prev(paused) {
-        return this.#move(this.#index - 1, -1, paused)
+    next() {
+        return this.#goTo(this.#find(this.#index + 1, 1))
     }
-    next(paused) {
-        return this.#move(this.#index + 1, 1, paused)
+    #moveToSentence(index, i, paused) {
+        const ssml = this.#goTo(index, i)
+        if (ssml && paused)
+            this.highlight(this.#getSentences(index)[i].range.cloneRange())
+        return ssml
+    }
+    prevSentence(paused) {
+        if (this.#index < 0) return this.nextSentence(paused)
+        if (this.#current > 0)
+            return this.#moveToSentence(this.#index, this.#current - 1, paused)
+        const index = this.#find(this.#index - 1, -1)
+        // repeat the first sentence if there's nothing before it
+        return index < 0 ? this.#moveToSentence(this.#index, 0, paused)
+            : this.#moveToSentence(index, this.#getSentences(index).length - 1, paused)
+    }
+    nextSentence(paused) {
+        if (this.#current + 1 < this.#getSentences(this.#index).length)
+            return this.#moveToSentence(this.#index, this.#current + 1, paused)
+        return this.#moveToSentence(this.#find(this.#index + 1, 1), 0, paused)
     }
     // get what `next()` would return, without moving
     peek() {

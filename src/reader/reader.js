@@ -221,6 +221,7 @@ const TTS_HIGHLIGHT = 'foliate-search:tts'
 
 class Reader {
     #footnoteHandler = new FootnoteHandler()
+    #ttsTurning
     style = {
         spacing: 1.4,
         justify: true,
@@ -306,7 +307,13 @@ class Reader {
     }
     // go forward when there's nothing left to speak in the current section
     // returns whether there is more, i.e. false when at the end of the book
-    async ttsNextSection() {
+    // if it's called again in the meantime, don't turn twice
+    ttsNextSection() {
+        this.#ttsTurning ??= this.#ttsNextSection()
+            .finally(() => this.#ttsTurning = null)
+        return this.#ttsTurning
+    }
+    async #ttsNextSection() {
         const { renderer } = this.view
         if (renderer.atEnd) return false
         const { doc } = renderer.getContents()[0]

@@ -406,8 +406,9 @@ GObject.registerClass({
     initTTS() { return this.#exec('reader.initTTS') }
     ttsClear() { return this.#exec('reader.ttsClear') }
     ttsStart() { return this.#exec('reader.view.tts.start') }
-    ttsPrev(x) { return this.#exec('reader.view.tts.prev', x) }
-    ttsNext(x) { return this.#exec('reader.view.tts.next', x) }
+    ttsNext() { return this.#exec('reader.view.tts.next') }
+    ttsPrevSentence(x) { return this.#exec('reader.view.tts.prevSentence', x) }
+    ttsNextSentence(x) { return this.#exec('reader.view.tts.nextSentence', x) }
     ttsResume() { return this.#exec('reader.view.tts.resume') }
     ttsNextSection() { return this.#exec('reader.ttsNextSection') }
     ttsPeek() { return this.#exec('reader.view.tts.peek') }
@@ -719,12 +720,13 @@ export const BookViewer = GObject.registerClass({
             'init': () => this._view.initTTS(),
             'start': () => this._view.ttsStart(),
             'resume': () => this._view.ttsResume(),
-            'backward': () => this._view.ttsPrev(),
-            'forward': () => this._view.ttsNext(),
+            'backward': () => this._view.ttsPrevSentence(),
+            'forward': () => this._view.ttsNextSentence(),
+            'next-paragraph': () => this._view.ttsNext(),
             'peek': () => this._view.ttsPeek(),
             'clear': () => this._view.ttsClear(),
-            'backward-paused': () => this._view.ttsPrev(true),
-            'forward-paused': () => this._view.ttsNext(true),
+            'backward-paused': () => this._view.ttsPrevSentence(true),
+            'forward-paused': () => this._view.ttsNextSentence(true),
             'highlight': (_, mark) => this._view.ttsSetMark(mark),
             'next-section': () => this._view.ttsNextSection(),
         })

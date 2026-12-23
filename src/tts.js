@@ -22,6 +22,7 @@ GObject.registerClass({
             param_types: [GObject.TYPE_STRING],
             return_type: GObject.TYPE_JSOBJECT,
         },
+        'next-paragraph': { return_type: GObject.TYPE_JSOBJECT },
         'next-section': { return_type: GObject.TYPE_JSOBJECT },
         'peek': { return_type: GObject.TYPE_JSOBJECT },
         'clear': {},
@@ -35,6 +36,7 @@ GObject.registerClass({
     #state = 'stopped'
     #settings = utils.settings('tts')
     #updatingVoices = false
+    #turn = 0
     defaultWidget = this._play_button
     constructor(params) {
         super(params)
@@ -115,14 +117,20 @@ GObject.registerClass({
             ? 'media-playback-pause-symbolic'
             : 'media-playback-start-symbolic'
     }
+    // every action supersedes what was going on before; the returned number is
+    // for telling if there has been another one since
     #init() {
-        return this.currentClient.stop().then(() => this.emit('init'))
+        const turn = ++this.#turn
+        return this.currentClient.stop().then(() => this.emit('init')).then(() => turn)
     }
-    async #speak(ssml) {
+    async #speak(ssml, turn) {
         this.state = 'playing'
         ssml = await ssml
+        if (turn !== this.#turn) return
         if (!ssml) {
-            if (await this.emit('next-section')) return this.forward()
+            const hasMore = await this.emit('next-section')
+            if (turn !== this.#turn) return
+            if (hasMore) return this.#continue()
             // reached the end of the book
             this.state = 'stopped'
             this.emit('clear')
@@ -130,18 +138,24 @@ GObject.registerClass({
         }
         // get the next paragraph so that it can be synthesized in advance
         const next = await Promise.resolve(this.emit('peek')).catch(e => console.error(e))
-        // might have been stopped in the meantime
-        if (this.state !== 'playing') return
+        if (turn !== this.#turn) return
         const iter = await this.currentClient.speak(ssml, next)
         let state
         for await (const { mark, message } of iter) {
             if (mark) await this.emit('highlight', mark)
             else state = message
         }
-        if (state === 'END') this.forward()
+        if (state === 'END' && turn === this.#turn) this.#continue()
+    }
+    // go on to the next paragraph after finishing one
+    #continue() {
+        this.#init()
+            .then(turn => this.state === 'playing'
+                ? this.#speak(this.emit('next-paragraph'), turn) : null)
+            .catch(e => this.error(e))
     }
     speak(ssml) {
-        this.#init().then(() => this.#speak(ssml)).catch(e => this.error(e))
+        this.#init().then(turn => this.#speak(ssml, turn)).catch(e => this.error(e))
     }
     play() {
         if (this.#state !== 'playing') this.start()
@@ -149,31 +163,33 @@ GObject.registerClass({
     }
     start() {
         this.#init()
-            .then(() => this.#speak(this.state === 'paused'
+            .then(turn => this.#speak(this.state === 'paused'
                 ? this.emit('resume')
-                : this.emit('start')))
+                : this.emit('start'), turn))
             .catch(e => this.error(e))
     }
     pause() {
+        this.#turn++
         this.state = 'paused'
         this.currentClient.stop().catch(e => this.error(e))
     }
     stop() {
+        this.#turn++
         this.state = 'stopped'
         this.emit('clear')
         this.currentClient.stop().catch(e => this.error(e))
     }
     backward() {
         this.#init()
-            .then(() => this.state === 'playing'
-                ? this.#speak(this.emit('backward'))
+            .then(turn => this.state === 'playing'
+                ? this.#speak(this.emit('backward'), turn)
                 : (this.state = 'paused', this.emit('backward-paused')))
             .catch(e => this.error(e))
     }
     forward() {
         this.#init()
-            .then(() => this.state === 'playing'
-                ? this.#speak(this.emit('forward'))
+            .then(turn => this.state === 'playing'
+                ? this.#speak(this.emit('forward'), turn)
                 : (this.state = 'paused', this.emit('forward-paused')))
             .catch(e => this.error(e))
     }
