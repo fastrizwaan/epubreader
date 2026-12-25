@@ -3,10 +3,15 @@ import GLib from 'gi://GLib'
 import Gio from 'gi://Gio'
 import WebKit from 'gi://WebKit'
 
-// Store the current book file path for serving via URI scheme
+// Serve book files via URI scheme
 // This bypasses WebKit sandbox restrictions where select_files() gives size=0
-let _currentBookPath = null
-export const setCurrentBookPath = path => { _currentBookPath = path }
+// Each book has its own URL, so that books can be loaded at the same time
+const bookPaths = []
+export const getBookURL = path => {
+    let i = bookPaths.indexOf(path)
+    if (i === -1) i = bookPaths.push(path) - 1
+    return `epubreader:///book/${i}`
+}
 
 const registerScheme = (name, callback) =>
     WebKit.WebContext.get_default().register_uri_scheme(name, req => {
@@ -24,10 +29,11 @@ const registerPaths = (name, dirs) => registerScheme(name, req => {
         ? req.get_path().replace(/(?<=\/icons)\/hicolor(?=\/scalable\/)/, '')
         : req.get_path()
 
-    // Serve the current book file via /book path
-    if (name === 'epubreader' && path === '/book' && _currentBookPath) {
-        const file = Gio.File.new_for_path(_currentBookPath)
-        const mime = _currentBookPath.endsWith('.epub') ? 'application/epub+zip' : 'application/octet-stream'
+    const bookPath = name === 'epubreader' && path.startsWith('/book/')
+        ? bookPaths[path.slice('/book/'.length)] : null
+    if (bookPath) {
+        const file = Gio.File.new_for_path(bookPath)
+        const mime = bookPath.endsWith('.epub') ? 'application/epub+zip' : 'application/octet-stream'
         req.finish(file.read(null), -1, mime)
         return
     }

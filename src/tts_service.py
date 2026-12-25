@@ -685,4 +685,8 @@ def main_loop():
             print(f"DEBUG: Command error: {e}", file=sys.stderr)
 
 if __name__ == "__main__":
-    main_loop()
+    try:
+        main_loop()
+    except KeyboardInterrupt:
+        # Ctrl+C in the terminal also reaches this process
+        pass

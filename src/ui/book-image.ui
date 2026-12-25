@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><interface>
 <template class="EpubReaderBookImage" parent="GtkOverlay">
   <child>
-    <object class="GtkFrame">
+    <object class="GtkFrame" id="frame">
       <property name="valign">end</property>
       <child>
         <object class="GtkPicture" id="image">
@@ -29,6 +29,34 @@
           <style><class name="heading"/><class name="dim-label"/></style>
         </object>
       </child>
+    </object>
+  </child>
+  <child type="overlay">
+    <object class="GtkBox" id="status">
+      <property name="visible">false</property>
+      <property name="valign">end</property>
+      <property name="margin-start">6</property>
+      <property name="margin-end">6</property>
+      <property name="margin-bottom">6</property>
+      <child>
+        <object class="GtkBox">
+          <property name="hexpand">true</property>
+          <property name="halign">center</property>
+          <property name="spacing">4</property>
+          <child>
+            <object class="GtkImage">
+              <property name="icon-name">dialog-warning-symbolic</property>
+              <property name="pixel-size">12</property>
+            </object>
+          </child>
+          <child>
+            <object class="GtkLabel" id="status-label">
+              <property name="ellipsize">end</property>
+            </object>
+          </child>
+        </object>
+      </child>
+      <style><class name="book-status"/><class name="caption-heading"/></style>
     </object>
   </child>
 </template>

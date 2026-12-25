@@ -1,87 +1,63 @@
 import Gtk from 'gi://Gtk'
 import Gdk from 'gi://Gdk'
 import GLib from 'gi://GLib'
+import Gio from 'gi://Gio'
 import Adw from 'gi://Adw'
 import WebKit from 'gi://WebKit'
 import { gettext as _ } from 'gettext'
 import * as utils from './utils.js'
 
+const scaleColor = (color, factor) => {
+    const { red, green, blue } = utils.RGBA(color)
+    return '#' + [red, green, blue].map(x =>
+        Math.min(255, Math.trunc(Math.round(x * 255) * factor))
+            .toString(16).padStart(2, '0')).join('')
+}
+
+// derive the dark variant from the colors of the light one
+const makeTheme = (name, label, { fg, bg, link, darkLink }) => ({
+    name, label,
+    light: { fg, bg, link },
+    dark: { fg: scaleColor(bg, .8), bg: scaleColor(fg, .9), link: darkLink },
+})
+
 export const themes = [
     {
         name: 'default', label: _('Default'),
-        light: { fg: '#000000', bg: '#ffffff', link: '#0066cc' },
-        dark: { fg: '#e0e0e0', bg: '#222222', link: '#77bbee' },
+        light: { fg: '#1e1e1e', bg: '#ffffff', link: '#0066cc', sidebar: '#ebebed' },
+        dark: { fg: '#f0f0f0', bg: '#1d1d20', link: '#77bbee', sidebar: '#2e2e32' },
     },
-    {
-        name: 'gray', label: _('Gray'),
-        light: { fg: '#222222', bg: '#e0e0e0', link: '#4488cc' },
-        dark: { fg: '#c6c6c6', bg: '#444444', link: '#88ccee' },
-    },
-    {
-        name: 'sepia', label: _('Sepia'),
-        light: { fg: '#5b4636', bg: '#f1e8d0', link: '#008b8b' },
-        dark: { fg: '#ffd595', bg: '#342e25', link: '#48d1cc' },
-    },
-    {
-        name: 'grass', label: _('Grass'),
-        light: { fg: '#232c16', bg: '#d7dbbd', link: '#177b4d' },
-        dark: { fg: '#d8deba', bg: '#333627', link: '#a6d608' },
-    },
-    {
-        name: 'cherry', label: _('Cherry'),
-        light: { fg: '#4e1609', bg: '#f0d1d5', link: '#de3838' },
-        dark: { fg: '#e5c4c8', bg: '#462f32', link: '#ff646e' },
-    },
-    {
-        name: 'sky', label: _('Sky'),
-        light: { fg: '#262d48', bg: '#cedef5', link: '#2d53e5' },
-        dark: { fg: '#babee1', bg: '#282e47', link: '#ff646e' },
-    },
-    {
-        name: 'solarized', label: _('Solarized'),
-        light: { fg: '#586e75', bg: '#fdf6e3', link: '#268bd2' },
-        dark: { fg: '#93a1a1', bg: '#002b36', link: '#268bd2' },
-    },
+    makeTheme('gray', _('Gray'),
+        { fg: '#222222', bg: '#e0e0e0', link: '#4488cc', darkLink: '#88ccee' }),
+    makeTheme('sepia', _('Sepia'),
+        { fg: '#5b4636', bg: '#f1e8d0', link: '#008b8b', darkLink: '#48d1cc' }),
+    makeTheme('grass', _('Grass'),
+        { fg: '#242d17', bg: '#d7dbbd', link: '#177b4d', darkLink: '#a6d608' }),
+    makeTheme('cherry', _('Cherry'),
+        { fg: '#4e1609', bg: '#f0d1d5', link: '#de3838', darkLink: '#ff646e' }),
+    makeTheme('sky', _('Sky'),
+        { fg: '#262d48', bg: '#cedef5', link: '#2d53e5', darkLink: '#ff646e' }),
+    makeTheme('solarized', _('Solarized'),
+        { fg: '#002b36', bg: '#fdf6e3', link: '#268bd2', darkLink: '#268bd2' }),
     {
         name: 'gruvbox', label: _('Gruvbox'),
         light: { fg: '#3c3836', bg: '#fbf1c7', link: '#076678' },
         dark: { fg: '#ebdbb2', bg: '#282828', link: '#83a598' },
     },
-    {
-        name: 'nord', label: _('Nord'),
-        light: { fg: '#2e3440', bg: '#eceff4', link: '#5e81ac' },
-        dark: { fg: '#d8dee9', bg: '#2e3440', link: '#88c0d0' },
-    },
-    {
-        name: 'green', label: _('Green'),
-        light: { fg: '#111111', bg: '#8acf00', link: '#003fa3' },
-        dark: { fg: '#6ea500', bg: '#0f0f0f', link: '#4fc3f7' },
-    },
-    {
-        name: 'turmeric', label: _('Turmeric'),
-        light: { fg: '#28282c', bg: '#ffcf00', link: '#0a4fa8' },
-        dark: { fg: '#cca500', bg: '#242427', link: '#64b5f6' },
-    },
-    {
-        name: 'purple-gold', label: _('Purple Gold'),
-        light: { fg: '#451843', bg: '#ffcf00', link: '#a3123f' },
-        dark: { fg: '#cca500', bg: '#3e153c', link: '#ff8fc7' },
-    },
-    {
-        name: 'green2', label: _('Green2'),
-        light: { fg: '#004b01', bg: '#8acf00', link: '#003fa3' },
-        dark: { fg: '#7cba00', bg: '#004300', link: '#4dd0e1' },
-    },
-    {
-        name: 'blue-yellow', label: _('Blue Yellow'),
-        light: { fg: '#010745', bg: '#fbfc33', link: '#b3203a' },
-        dark: { fg: '#c8c928', bg: '#00063e', link: '#5cc8ff' },
-    },
-    {
-        name: 'blue-black', label: _('Blue Black'),
-        light: { fg: '#050505', bg: '#71cfef', link: '#7a1fa2' },
-        dark: { fg: '#5aa5bf', bg: '#040404', link: '#ffb74d' },
-    },
+    makeTheme('nord', _('Nord'),
+        { fg: '#2e3440', bg: '#d8dee9', link: '#5e81ac', darkLink: '#88c0d0' }),
+    makeTheme('green', _('Green'),
+        { fg: '#111111', bg: '#8acf00', link: '#003fa3', darkLink: '#4fc3f7' }),
+    makeTheme('turmeric', _('Turmeric'),
+        { fg: '#28282c', bg: '#ffcf00', link: '#0a4fa8', darkLink: '#64b5f6' }),
+    makeTheme('purple-gold', _('Purple Gold'),
+        { fg: '#451843', bg: '#ffcf00', link: '#a3123f', darkLink: '#ff8fc7' }),
+    makeTheme('green2', _('Green2'),
+        { fg: '#004b01', bg: '#8acf00', link: '#003fa3', darkLink: '#4dd0e1' }),
+    makeTheme('blue-yellow', _('Blue Yellow'),
+        { fg: '#010745', bg: '#fbfc33', link: '#b3203a', darkLink: '#5cc8ff' }),
+    makeTheme('blue-black', _('Blue Black'),
+        { fg: '#050505', bg: '#71cfef', link: '#7a1fa2', darkLink: '#ffb74d' }),
 ]
 
 for (const { file, name } of utils.listDir(pkg.configpath('themes'))) try {
@@ -105,6 +81,11 @@ for (const { file, name } of utils.listDir(pkg.configpath('themes'))) try {
     console.error(e)
 }
 
+for (const { light, dark } of themes) {
+    light.sidebar ??= scaleColor(light.bg, .9)
+    dark.sidebar ??= scaleColor(dark.bg, 1.3)
+}
+
 const getContrastColor = color => {
     const { red, green, blue } = utils.RGBA(color)
     return 0.299 * red + 0.587 * green + 0.114 * blue > 0.55 ? '#000' : '#fff'
@@ -113,24 +94,24 @@ const getContrastColor = color => {
 // These variables are inherited, so setting them on a window recolors all its
 // widgets, including popovers and dialogs, see
 // https://gnome.pages.gitlab.gnome.org/libadwaita/doc/main/css-variables.html
-const getVariables = ({ fg, bg, link }, isDark) => {
+const getVariables = ({ fg, bg, link, sidebar }, isDark) => {
     const mix = percent => `color-mix(in srgb, ${bg} ${100 - percent}%, ${fg})`
     const surfaces = {
         'window': bg,
         'view': bg,
         'headerbar': bg,
-        'sidebar': mix(5),
+        'sidebar': sidebar,
         'secondary-sidebar': mix(3),
         'card': `color-mix(in srgb, ${fg} 8%, transparent)`,
-        'dialog': mix(3),
-        'popover': mix(7),
+        'dialog': bg,
+        'popover': bg,
         'thumbnail': mix(7),
     }
     return Object.entries(surfaces).map(([name, color]) => `
             --${name}-bg-color: ${color};
             --${name}-fg-color: ${fg};`).join('') + `
             --headerbar-backdrop-color: ${bg};
-            --sidebar-backdrop-color: ${mix(3)};
+            --sidebar-backdrop-color: ${sidebar};
             --secondary-sidebar-backdrop-color: ${mix(2)};
             --active-toggle-bg-color: ${isDark ? mix(25) : bg};
             --active-toggle-fg-color: ${fg};
@@ -153,14 +134,14 @@ themeCssProvider.load_from_data(`
             background: ${theme.light.bg};
         }
         .sidebar-${id}:not(.background) toolbarview {
-            background: rgba(0, 0, 0, .08);
+            background: ${theme.light.sidebar};
         }
         .is-dark .${id}, .is-dark .sidebar-${id}:not(.background) {
             color: ${theme.dark.fg};
             background: ${theme.dark.bg};
         }
         .is-dark .sidebar-${id}:not(.background) toolbarview {
-            background: rgba(255, 255, 255, .05);
+            background: ${theme.dark.sidebar};
         }
         .${id} highlight {
             background: ${theme.light.link};
@@ -186,6 +167,16 @@ const viewSettings = utils.settings('viewer.view')
 
 export const getTheme = name => themes.find(theme => theme.name === name) ?? themes[0]
 const getCurrentTheme = () => getTheme(viewSettings?.get_string('theme'))
+
+export const makeThemeMenu = action => {
+    const menu = new Gio.Menu()
+    for (const { name, label } of themes) {
+        const item = Gio.MenuItem.new(label, null)
+        item.set_action_and_target_value(action, new GLib.Variant('s', name))
+        menu.append_item(item)
+    }
+    return menu
+}
 
 // call `f` now, and whenever the theme changes, until the widget is destroyed
 const followTheme = (widget, f) => {

@@ -54,6 +54,25 @@
           </object>
         </child>
         <child>
+          <object class="GtkBox" id="status">
+            <property name="visible">false</property>
+            <property name="spacing">6</property>
+            <child>
+              <object class="GtkImage">
+                <property name="icon-name">dialog-warning-symbolic</property>
+                <property name="pixel-size">12</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkLabel" id="status-label">
+                <property name="xalign">0</property>
+                <property name="ellipsize">middle</property>
+              </object>
+            </child>
+            <style><class name="caption"/></style>
+          </object>
+        </child>
+        <child>
           <object class="GtkGrid" id="progress-grid">
             <property name="column-homogeneous">True</property>
             <property name="column-spacing">6</property>

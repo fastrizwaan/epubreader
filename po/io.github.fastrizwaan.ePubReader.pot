@@ -1201,3 +1201,134 @@ msgid ""
 "and the latest platform libraries, GTK 4 and Libadwaita, with refreshed UI "
 "and improved performance."
 msgstr ""
+
+#: src/app.js:196
+#, javascript-format
+msgid "Adding %d book…"
+msgid_plural "Adding %d books…"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/app.js:208
+#, javascript-format
+msgid "Imported %d book"
+msgid_plural "Imported %d books"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/app.js:213
+#, javascript-format
+msgid "Failed to import %d book"
+msgid_plural "Failed to import %d books"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/app.js:218
+msgid "Could not import books"
+msgstr ""
+
+#: src/app.js:224
+msgid "Add Folder"
+msgstr ""
+
+#: src/app.js:242
+msgid "All books in this folder are already in the library"
+msgstr ""
+
+#: src/app.js:243
+msgid "No EPUB files found in this folder"
+msgstr ""
+
+#: src/app.js:502
+msgid "Based on"
+msgstr ""
+
+#: src/library.js:127
+msgid "Missing"
+msgstr ""
+
+#: src/library.js:128
+msgid "Damaged"
+msgstr ""
+
+#: src/library.js:128
+msgid "File is damaged"
+msgstr ""
+
+#: src/library.js:129
+msgid "Unreadable"
+msgstr ""
+
+#: src/library.js:129
+msgid "File can’t be read"
+msgstr ""
+
+#: src/library.js:314
+msgid "Untitled"
+msgstr ""
+
+#: src/library.js:1117
+msgid "Small"
+msgstr ""
+
+#: src/library.js:1117
+msgid "Medium"
+msgstr ""
+
+#: src/library.js:1117
+msgid "Normal"
+msgstr ""
+
+#: src/library.js:1117
+msgid "Large"
+msgstr ""
+
+#: src/library.js:1117
+msgid "XLarge"
+msgstr ""
+
+#: src/library.js:1131 src/library.js:1146
+msgid "Card Size"
+msgstr ""
+
+#: src/ui/book-viewer.ui:35 src/ui/library.ui:45 src/ui/library.ui:75
+msgid "About EpubReader"
+msgstr ""
+
+#: src/ui/library.ui:6
+msgid "Open Files…"
+msgstr ""
+
+#: src/ui/library.ui:10
+msgid "Add Folder…"
+msgstr ""
+
+#: src/ui/library.ui:135
+msgid "Open Files"
+msgstr ""
+
+#: src/ui/library.ui:136
+msgid "More Ways to Add Books"
+msgstr ""
+
+#. Translators: this is the width of columns, in pixels
+#: src/book-viewer.js:75
+#, javascript-format
+msgid "%d px"
+msgstr ""
+
+#: src/book-viewer.js:776 src/library.js:1095
+msgid "Theme"
+msgstr ""
+
+#: src/book-viewer.js:777
+msgid "Column Width"
+msgstr ""
+
+#: src/ui/view-preferences-window.ui
+msgid "Column Spacing"
+msgstr ""
+
+#: src/ui/view-preferences-window.ui
+msgid "Used instead of margins when a column width is selected in the view menu"
+msgstr ""

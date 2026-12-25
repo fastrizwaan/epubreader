@@ -9,7 +9,7 @@ import { gettext as _, ngettext } from 'gettext'
 import { vprintf } from './format.js'
 import * as utils from './utils.js'
 import { addThemeStyles, themeWindow } from './themes.js'
-import { Library } from './library.js'
+import { Library, getURIStore } from './library.js'
 import { BookViewer, importFiles } from './book-viewer.js'
 
 const formatVersion = (a, b, c) => `${a ?? '?'}.${b ?? '?'}.${c ?? '?'}`
@@ -95,7 +95,7 @@ const ApplicationWindow = GObject.registerClass({
 
         utils.addMethods(this, {
             actions: [
-                'open', 'open-or-import',
+                'open', 'open-or-import', 'import-folder',
                 'close', 'show-library', 'show-menu', 'new-window', 'open-copy',
             ],
             props: ['fullscreened'],
@@ -183,34 +183,65 @@ const ApplicationWindow = GObject.registerClass({
             try {
                 const files = dialog.open_multiple_finish(res)
                 if (files.get_n_items() === 1) this.openFile(files.get_item(0))
-                else importFiles(Array.from(utils.gliter(files), x => x[1]))
-                    .then(results => {
-                        const map = Map.groupBy(results, x => x[1] instanceof Error)
-                        const n = map.get(true)?.length
-                        if (n) {
-                            const title = vprintf(ngettext(
-                                'Failed to import %d book',
-                                'Failed to import %d books', n), [n])
-                            this.add_toast(new Adw.Toast({ title }))
-                        }
-                        else {
-                            const m = map.get(false).length
-                            const title = vprintf(ngettext(
-                                'Imported %d book',
-                                'Imported %d books', m), [m])
-                            this.add_toast(new Adw.Toast({ title }))
-                        }
-                    })
-                    .catch(e => {
-                        const title = _('Could not import books')
-                        this.add_toast(new Adw.Toast({ title }))
-                        console.error(e)
-                    })
+                else this.importBooks(Array.from(utils.gliter(files), x => x[1]))
             } catch (e) {
                 if (e instanceof Gtk.DialogError) console.debug(e)
                 else console.error(e)
             }
         })
+    }
+    async importBooks(files) {
+        const n = files.length
+        const progress = new Adw.Toast({
+            title: vprintf(ngettext('Adding %d book…', 'Adding %d books…', n), [n]),
+            timeout: 0,
+        })
+        this.add_toast(progress)
+        try {
+            const results = await importFiles(files)
+            const failed = results.filter(([, result]) => result instanceof Error)
+            for (const [file, e] of failed)
+                console.warn(`Failed to import ${file.get_path()}: ${e.message}`)
+            const m = failed.length
+            if (n > m) this.add_toast(new Adw.Toast({
+                title: vprintf(ngettext(
+                    'Imported %d book',
+                    'Imported %d books', n - m), [n - m]),
+            }))
+            if (m) this.add_toast(new Adw.Toast({
+                title: vprintf(ngettext(
+                    'Failed to import %d book',
+                    'Failed to import %d books', m), [m]),
+            }))
+        } catch (e) {
+            console.error(e)
+            this.add_toast(new Adw.Toast({ title: _('Could not import books') }))
+        } finally {
+            progress.dismiss()
+        }
+    }
+    importFolder() {
+        const dialog = new Gtk.FileDialog({ title: _('Add Folder') })
+        dialog.select_folder(this, null, (_, res) => {
+            try {
+                const folder = dialog.select_folder_finish(res)
+                this.importBooksInFolder(folder).catch(e => console.error(e))
+            } catch (e) {
+                if (e instanceof Gtk.DialogError) console.debug(e)
+                else console.error(e)
+            }
+        })
+    }
+    async importBooksInFolder(folder) {
+        const files = await utils.findFiles(folder, /\.epub$/i)
+        const uris = getURIStore().getFileURIs()
+        const newFiles = files.filter(file => !uris.has(file.get_uri()))
+        if (newFiles.length) await this.importBooks(newFiles)
+        else this.add_toast(new Adw.Toast({
+            title: files.length
+                ? _('All books in this folder are already in the library')
+                : _('No EPUB files found in this folder'),
+        }))
     }
     showLibrary() {
         this.file = null
@@ -274,6 +305,8 @@ export const Application = GObject.registerClass({
             styleManager.connect('notify::color-scheme', () =>
                 settings.set_int('color-scheme', styleManager.color_scheme))
         }
+        const viewSettings = utils.settings('viewer.view')
+        if (viewSettings) this.add_action(viewSettings.create_action('theme'))
 
         const theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
         if (pkg.useResource) theme.add_resource_path(pkg.modulepath('/icons'))
@@ -379,6 +412,17 @@ export const Application = GObject.registerClass({
             }
             .overlaid windowcontrols > button:active > image {
                 background: rgba(60, 60, 60, .5);
+            }
+
+            .book-unavailable {
+                opacity: .4;
+            }
+            .book-status {
+                padding: 3px 6px;
+                border-radius: 6px;
+                background: var(--popover-bg-color);
+                color: var(--popover-fg-color);
+                box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
             }
 
             .book-list {

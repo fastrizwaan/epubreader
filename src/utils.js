@@ -51,6 +51,42 @@ export const listDir = function* (path, attributes = 'standard::name') {
     }
 }
 
+// recursively find files whose name matches the regex, skipping hidden ones
+export const findFiles = async (folder, regex) => {
+    const results = []
+    const queue = [folder]
+    while (queue.length) try {
+        const dir = queue.pop()
+        const children = await new Promise((resolve, reject) =>
+            dir.enumerate_children_async('standard::name,standard::type,standard::is-hidden',
+                // don't follow links, which can be circular
+                Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, GLib.PRIORITY_DEFAULT, null,
+                (_, res) => {
+                    try { resolve(dir.enumerate_children_finish(res)) }
+                    catch (e) { reject(e) }
+                }))
+        while (true) {
+            const infos = await new Promise((resolve, reject) =>
+                children.next_files_async(100, GLib.PRIORITY_DEFAULT, null, (_, res) => {
+                    try { resolve(children.next_files_finish(res)) }
+                    catch (e) { reject(e) }
+                }))
+            if (!infos.length) break
+            for (const info of infos) {
+                if (info.get_is_hidden()) continue
+                const name = info.get_name()
+                const file = dir.get_child(name)
+                if (info.get_file_type() === Gio.FileType.DIRECTORY) queue.push(file)
+                else if (regex.test(name)) results.push(file)
+            }
+        }
+    } catch (e) {
+        // skip folders that can't be read
+        console.warn(e)
+    }
+    return results
+}
+
 const decoder = new TextDecoder()
 export const readFile = (file, defaultValue = '') => {
     try {

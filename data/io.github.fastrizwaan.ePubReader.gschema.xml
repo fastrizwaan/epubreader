@@ -37,6 +37,10 @@
     <key name="cover-size" type="i">
       <default>256</default>
     </key>
+    <key name="card-size" type="i">
+      <range min="0" max="4"/>
+      <default>2</default>
+    </key>
   </schema>
 
   <schema id="io.github.fastrizwaan.ePubReader.viewer"
@@ -79,6 +83,16 @@
     </key>
     <key name="max-column-count" type="u">
       <default>2</default>
+    </key>
+    <key name="column-width" type="u">
+      <summary>Width of columns in pixels</summary>
+      <description>Show as many columns of at least this width as possible, and scroll if there is only one. If it is 0, the maximum inline size and the maximum number of columns are used instead.</description>
+      <default>0</default>
+    </key>
+    <key name="column-spacing" type="u">
+      <summary>Space between and around columns in pixels</summary>
+      <description>Used instead of the margins when the column width is set.</description>
+      <default>50</default>
     </key>
     <key name="scrolled" type="b">
       <default>false</default>

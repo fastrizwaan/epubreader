@@ -1,16 +1,49 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <interface>
+<menu id="add-menu">
+  <section>
+    <item>
+      <attribute name="label" translatable="yes">Open Files…</attribute>
+      <attribute name="action">win.open-or-import</attribute>
+    </item>
+    <item>
+      <attribute name="label" translatable="yes">Add Folder…</attribute>
+      <attribute name="action">win.import-folder</attribute>
+    </item>
+  </section>
+</menu>
 <menu id="library-menu">
   <section>
     <item>
-      <attribute name="label" translatable="yes">List View</attribute>
-      <attribute name="action">library.view-mode</attribute>
-      <attribute name="target">list</attribute>
+      <attribute name="custom">card-size</attribute>
+    </item>
+  </section>
+  <section>
+    <item>
+      <attribute name="label" translatable="yes">Open…</attribute>
+      <attribute name="action">win.open</attribute>
+    </item>
+  </section>
+  <section>
+    <item>
+      <attribute name="label" translatable="yes">Fullscreen</attribute>
+      <attribute name="action">win.fullscreened</attribute>
+    </item>
+  </section>
+  <section>
+    <!--
+    <item>
+      <attribute name="label" translatable="yes">Preferences</attribute>
+      <attribute name="action">app.preferences</attribute>
     </item>
     <item>
-      <attribute name="label" translatable="yes">Grid View</attribute>
-      <attribute name="action">library.view-mode</attribute>
-      <attribute name="target">grid</attribute>
+      <attribute name="label" translatable="yes">Keyboard Shortcuts</attribute>
+      <attribute name="action">win.show-help-overlay</attribute>
+    </item>
+    -->
+    <item>
+      <attribute name="label" translatable="yes">About EpubReader</attribute>
+      <attribute name="action">app.about</attribute>
     </item>
   </section>
 </menu>
@@ -60,15 +93,7 @@
           <child type="sidebar">
             <object class="AdwToolbarView">
               <child type="top">
-                <object class="AdwHeaderBar">
-                  <child type="end">
-                    <object class="GtkMenuButton" id="primary-menu-button">
-                      <property name="icon-name">open-menu-symbolic</property>
-                      <property name="tooltip-text" translatable="yes">Main Menu</property>
-                      <property name="menu-model">primary-menu</property>
-                    </object>
-                  </child>
-                </object>
+                <object class="AdwHeaderBar"/>
               </child>
               <child>
                 <object class="GtkScrolledWindow">
@@ -89,10 +114,13 @@
                   <child type="top">
                     <object class="AdwHeaderBar">
                       <property name="title-widget">
-                        <object class="GtkLabel">
-                          <property name="label" translatable="yes">Library</property>
-                          <property name="single-line-mode">True</property>
-                          <property name="ellipsize">end</property>
+                        <!-- unlike labels, this can shrink to nothing in narrow windows -->
+                        <object class="GtkInscription">
+                          <property name="text" translatable="yes">Library</property>
+                          <property name="xalign">0.5</property>
+                          <property name="min-chars">0</property>
+                          <property name="nat-chars">12</property>
+                          <property name="text-overflow">ellipsize-end</property>
                           <style><class name="title"/></style>
                         </object>
                       </property>
@@ -105,16 +133,18 @@
                         </object>
                       </child>
                       <child type="start">
-                        <object class="GtkButton">
+                        <object class="AdwSplitButton">
                           <property name="icon-name">list-add-symbolic</property>
-                          <property name="tooltip-text" translatable="yes">Open</property>
+                          <property name="tooltip-text" translatable="yes">Open Files</property>
+                          <property name="dropdown-tooltip" translatable="yes">More Ways to Add Books</property>
                           <property name="action-name">win.open-or-import</property>
+                          <property name="menu-model">add-menu</property>
                         </object>
                       </child>
                       <child type="end">
-                        <object class="GtkMenuButton">
-                          <property name="icon-name">view-more-symbolic</property>
-                          <property name="tooltip-text" translatable="yes">Library Menu</property>
+                        <object class="GtkMenuButton" id="library-menu-button">
+                          <property name="icon-name">open-menu-symbolic</property>
+                          <property name="tooltip-text" translatable="yes">Main Menu</property>
                           <property name="menu-model">library-menu</property>
                         </object>
                       </child>
@@ -124,6 +154,9 @@
                           <property name="tooltip-text" translatable="yes">Search</property>
                           <property name="active" bind-source="search-bar" bind-property="search-mode-enabled" bind-flags="sync-create|bidirectional"/>
                         </object>
+                      </child>
+                      <child type="end">
+                        <object class="GtkButton" id="view-mode-button"/>
                       </child>
                     </object>
                   </child>
@@ -174,6 +207,13 @@
                           <property name="icon-name">go-next-symbolic</property>
                           <property name="tooltip-text" translatable="yes">Forward</property>
                           <property name="action-name">catalog.forward</property>
+                        </object>
+                      </child>
+                      <child type="end">
+                        <object class="GtkMenuButton" id="catalog-menu-button">
+                          <property name="icon-name">open-menu-symbolic</property>
+                          <property name="tooltip-text" translatable="yes">Main Menu</property>
+                          <property name="menu-model">primary-menu</property>
                         </object>
                       </child>
                       <child type="end">

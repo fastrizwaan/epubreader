@@ -222,6 +222,8 @@ const TTS_HIGHLIGHT = 'foliate-search:tts'
 class Reader {
     #footnoteHandler = new FootnoteHandler()
     #ttsTurning
+    #layout
+    #scrolled = false
     style = {
         spacing: 1.4,
         justify: true,
@@ -286,6 +288,62 @@ class Reader {
         await this.view.open(this.book)
         document.body.append(this.view)
         this.sectionFractions = this.view.getSectionFractions()
+        new ResizeObserver(() => this.#updateColumns()).observe(this.view.renderer)
+    }
+    // Fit as many columns of the given width as possible. If there's only room
+    // for one, then use the whole width and scroll instead of turning pages.
+    #getColumns() {
+        const { renderer } = this.view
+        const {
+            flow, gap, maxInlineSize, maxColumnCount, columnWidth, columnSpacing,
+        } = this.#layout
+        // only reflowable books have columns
+        if (!columnWidth || renderer.localName !== 'foliate-paginator')
+            return { flow, gap, maxInlineSize, maxColumnCount }
+        const doc = renderer.getContents()[0]?.doc
+        const vertical = doc?.body && doc.defaultView
+            .getComputedStyle(doc.body).writingMode.startsWith('vertical')
+        if (vertical) return { flow, gap, maxInlineSize: columnWidth, maxColumnCount }
+
+        // see `paginator.js` for how the gap is calculated:
+        // the outer padding and the gap between columns are both `width * gap`,
+        // so convert the spacing, which shouldn't depend on the window size
+        const { width } = renderer.getBoundingClientRect()
+        const spacing = Math.min(columnSpacing, width / 4)
+        const g = spacing / width
+        if (flow === 'scrolled')
+            return { flow, gap: g, maxInlineSize: columnWidth, maxColumnCount }
+        const size = width - spacing
+        const n = Math.max(1, Math.floor(size / (columnWidth + spacing)))
+        return n === 1
+            ? { flow: 'scrolled', gap: g, maxInlineSize: width, maxColumnCount: 1 }
+            // the paginator uses only one column in portrait orientation;
+            // when it's not a size container it can't query the orientation
+            : { flow, gap: g, maxInlineSize: size / n, maxColumnCount: n, anyOrientation: true }
+    }
+    #updateColumns() {
+        const { renderer } = this.view
+        if (!this.#layout || !renderer.getBoundingClientRect().width) return
+        const { flow, gap, maxInlineSize, maxColumnCount, anyOrientation } = this.#getColumns()
+        // setting attributes causes re-rendering, even when they're the same
+        const set = (name, value) => {
+            if (renderer.getAttribute(name) === String(value)) return false
+            renderer.setAttribute(name, value)
+            return true
+        }
+        renderer.style.containerType = anyOrientation ? 'normal' : ''
+        const gapChanged = set('gap', gap * 100 + '%')
+        const countChanged = set('max-column-count', maxColumnCount)
+        // only this and `flow` cause re-rendering, so set it for the others, too
+        if (gapChanged || countChanged)
+            renderer.setAttribute('max-inline-size', maxInlineSize + 'px')
+        else set('max-inline-size', maxInlineSize + 'px')
+        set('flow', flow)
+        const scrolled = flow === 'scrolled'
+        if (scrolled !== this.#scrolled) {
+            this.#scrolled = scrolled
+            emit({ type: 'flow-change', scrolled })
+        }
     }
     initTTS() {
         const [{ doc }] = this.view.renderer.getContents()
@@ -335,11 +393,9 @@ class Reader {
         $style.setProperty('--dark-fg', theme.dark.fg)
         const renderer = this.view?.renderer
         if (renderer) {
-            renderer.setAttribute('flow', layout.flow)
-            renderer.setAttribute('gap', layout.gap * 100 + '%')
-            renderer.setAttribute('max-inline-size', layout.maxInlineSize + 'px')
+            this.#layout = layout
             renderer.setAttribute('max-block-size', layout.maxBlockSize + 'px')
-            renderer.setAttribute('max-column-count', layout.maxColumnCount)
+            this.#updateColumns()
             if (layout.animated) renderer.setAttribute('animated', '')
             else renderer.removeAttribute('animated')
             renderer.setStyles?.(getCSS(this.style))
@@ -350,6 +406,8 @@ class Reader {
     }
     #handleEvents() {
         this.view.addEventListener('relocate', e => {
+            // the writing direction could be different in another section
+            if (this.#layout?.columnWidth) this.#updateColumns()
             const { heads, feet } = this.view.renderer
             if (heads) {
                 const { tocItem } = e.detail
@@ -561,7 +619,7 @@ const open = async (file, Reader) => {
 
 globalThis.loadFile = () => document.getElementById('file-input').click()
 
-globalThis.init = ({ uiText, bookPath }) => {
+globalThis.init = ({ uiText, bookPath, bookURL }) => {
     globalThis.uiText = uiText
 
     format.loc = (a, b) => printf(uiText.loc, [a, b])
@@ -580,7 +638,7 @@ globalThis.init = ({ uiText, bookPath }) => {
     if (bookPath) {
         // Fetch book via URI scheme to bypass WebKit sandbox restrictions
         const name = bookPath.split('/').pop()
-        fetch('epubreader:///book')
+        fetch(bookURL)
             .then(res => res.blob())
             .then(blob => {
                 const file = new File([blob], name)
@@ -592,9 +650,9 @@ globalThis.init = ({ uiText, bookPath }) => {
     }
 }
 
-globalThis.loadBook = bookPath => {
+globalThis.loadBook = ({ bookPath, bookURL }) => {
     const name = bookPath.split('/').pop()
-    fetch('epubreader:///book')
+    fetch(bookURL)
         .then(res => res.blob())
         .then(blob => {
             const file = new File([blob], name)

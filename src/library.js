@@ -9,7 +9,7 @@ import Pango from 'gi://Pango'
 import cairo from 'gi://cairo'
 import { gettext as _ } from 'gettext'
 import * as utils from './utils.js'
-import { themeWebView } from './themes.js'
+import { themeWebView, makeThemeMenu } from './themes.js'
 import * as format from './format.js'
 import { exportAnnotations } from './annotations.js'
 import { formatLanguageMap, formatAuthors, makeBookInfoWindow } from './book-info.js'
@@ -80,9 +80,19 @@ const uiText = {
     },
 }
 
+const getTrackerConnection = utils.memoize(() => {
+    try {
+        return imports.gi.Tracker.SparqlConnection.bus_new(
+            'org.freedesktop.Tracker3.Miner.Files', null, null)
+    } catch (e) {
+        console.warn(e)
+        return null
+    }
+})
+
 const getURIFromTracker = identifier => {
-    const connection = imports.gi.Tracker.SparqlConnection.bus_new(
-        'org.freedesktop.Tracker3.Miner.Files', null, null)
+    const connection = getTrackerConnection()
+    if (!connection) return null
     const statement = connection.query_statement(`
         SELECT ?uri
         WHERE {
@@ -94,10 +104,8 @@ const getURIFromTracker = identifier => {
         }`, null)
     statement.bind_string('identifier', identifier)
     const cursor = statement.execute(null)
-    cursor.next(null)
-    const uri = cursor.get_string(0)[0]
+    const uri = cursor.next(null) ? cursor.get_string(0)[0] : null
     cursor.close()
-    connection.close()
     return uri
 }
 
@@ -114,17 +122,89 @@ const listBooks = function* (path) {
     }
 }
 
+// the statuses other than 'ok' are for books that can't be opened
+const statusText = {
+    missing: { label: _('Missing'), description: _('File not found') },
+    damaged: { label: _('Damaged'), description: _('File is damaged') },
+    unreadable: { label: _('Unreadable'), description: _('File can’t be read') },
+}
+
+const describeStatus = (status, file) => {
+    const path = file?.get_parse_name()
+    const { description } = statusText[status]
+    return path ? `${description}: ${path}` : description
+}
+
+const readStart = (file, n) => new Promise((resolve, reject) =>
+    file.read_async(GLib.PRIORITY_DEFAULT, null, (_, res) => {
+        try {
+            const stream = file.read_finish(res)
+            stream.read_bytes_async(n, GLib.PRIORITY_DEFAULT, null, (_, res) => {
+                try {
+                    resolve(stream.read_bytes_finish(res).toArray())
+                } catch (e) {
+                    reject(e)
+                } finally {
+                    stream.close_async(GLib.PRIORITY_DEFAULT, null, null)
+                }
+            })
+        } catch (e) {
+            reject(e)
+        }
+    }))
+
+// cheaply check whether a file looks like something that can be opened
+const getFileStatus = async file => {
+    try {
+        const bytes = await readStart(file, 68)
+        if (!bytes.length) return 'damaged'
+        if (!/\.epub$/i.test(file.get_basename())) return 'ok'
+        // the format is detected from the contents, so other formats are fine
+        // even if they have the wrong extension
+        const str = String.fromCharCode(...bytes)
+        return str.startsWith('PK\x03\x04') || str.startsWith('%PDF-')
+            || str.slice(60) === 'BOOKMOBI' ? 'ok' : 'damaged'
+    } catch (e) {
+        return e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND)
+            ? 'missing' : 'unreadable'
+    }
+}
+
+// the metadata can be missing, but the data file is named after the identifier
+const getIdentifier = (file, metadata) => metadata?.identifier
+    ?? decodeURIComponent(file.get_basename().replace(/\.json$/, ''))
+
+const fileFromURI = uri => uri.startsWith('~')
+    ? Gio.File.new_for_path(uri.replace('~', GLib.get_home_dir()))
+    : Gio.File.new_for_uri(uri)
+
 class URIStore {
     #storage = new utils.JSONStorage(pkg.datapath('library'), 'uri-store')
     #map = new Map(this.#storage.get('uris'))
-    get(id) {
-        try {
+    // find the file of a book, and check if it can be opened
+    async locate(id) {
+        const uri = this.#map.get(id)
+        const file = uri ? fileFromURI(uri) : null
+        const status = file ? await getFileStatus(file) : 'missing'
+        if (status === 'missing') try {
+            // it might have been moved
             const uri = getURIFromTracker(id)
-            if (uri) return uri
+            if (uri) {
+                const file = fileFromURI(uri)
+                const status = await getFileStatus(file)
+                if (status === 'ok') return { file, status }
+            }
         } catch (e) {
             console.warn(e)
         }
-        return this.#map.get(id)
+        return { file, status }
+    }
+    getFileName(id) {
+        const uri = this.#map.get(id)
+        return uri ? fileFromURI(uri).get_basename().replace(/\.[^.]+$/, '') : null
+    }
+    getFileURIs() {
+        return new Set(Array.from(this.#map.values(), uri => fileFromURI(uri).get_uri()))
     }
     set(id, uri) {
         this.#map.set(id, uri)
@@ -162,16 +242,9 @@ const BookList = GObject.registerClass({
             else if (value) this.append(value)
         }
     }
-    getBook(file) {
-        const { identifier } = this.readFile(file)?.metadata ?? {}
-        return this.getBookFromIdentifier(identifier)
-    }
-    getBookFromIdentifier(identifier) {
-        const uri = this.#uriStore.get(identifier)
-        const result = !uri ? null : uri.startsWith('~')
-            ? Gio.File.new_for_path(uri.replace('~', GLib.get_home_dir()))
-            : Gio.File.new_for_uri(uri)
-        return result
+    locateBook(file) {
+        const { metadata } = this.readFile(file)
+        return this.#uriStore.locate(getIdentifier(file, metadata))
     }
     delete(file) {
         const name = file.get_basename()
@@ -204,7 +277,7 @@ const defaultPixbuf = Gdk.pixbuf_get_from_surface(surface, 0, 0, width, height)
 GObject.registerClass({
     GTypeName: 'EpubReaderBookImage',
     Template: pkg.moduleuri('ui/book-image.ui'),
-    InternalChildren: ['image', 'generated', 'title'],
+    InternalChildren: ['frame', 'image', 'generated', 'title', 'status', 'status-label'],
 }, class extends Gtk.Overlay {
     load(pixbuf, title) {
         if (pixbuf) {
@@ -219,14 +292,37 @@ GObject.registerClass({
         }
         this._image.tooltip_text = title
     }
+    setStatus(status, file) {
+        const unavailable = status in statusText
+        for (const widget of [this._frame, this._generated])
+            if (unavailable) widget.add_css_class('book-unavailable')
+            else widget.remove_css_class('book-unavailable')
+        this._status.visible = unavailable
+        this.tooltip_text = unavailable ? describeStatus(status, file) : null
+        // let the tooltip above be shown instead of the title
+        this._image.has_tooltip = !unavailable
+        if (unavailable) this._status_label.label = statusText[status].label
+    }
 })
 
 const fraction = p => !isNaN(p?.[1]) && p?.[1] > 0 ? p[0] / p[1] : null
 
+const getTitle = (file, { metadata }) => formatLanguageMap(metadata?.title)
+    || getURIStore().getFileName(getIdentifier(file, metadata))
+    || _('Untitled')
+
+const enableOpenActions = (actions, status) => {
+    for (const name of ['open-new-window', 'open-external-app'])
+        actions.lookup_action(name).enabled = !(status in statusText)
+}
+
+// width of the cards: small, medium, normal, large, extra large
+const cardSizes = [94, 118, 142, 178, 213]
+
 const BookItem = GObject.registerClass({
     GTypeName: 'EpubReaderBookItem',
     Template: pkg.moduleuri('ui/book-item.ui'),
-    InternalChildren: ['image', 'progress', 'title'],
+    InternalChildren: ['clamp', 'image', 'progress', 'title'],
     Signals: {
         'open-new-window': { param_types: [Gio.File.$gtype] },
         'remove-book': { param_types: [Gio.File.$gtype] },
@@ -236,19 +332,33 @@ const BookItem = GObject.registerClass({
     },
 }, class extends Gtk.Box {
     #item
+    #actions = utils.addSimpleActions({
+        'open-new-window': () => this.emit('open-new-window', this.#item),
+        'remove': () => this.emit('remove-book', this.#item),
+        'export': () => this.emit('export-book', this.#item),
+        'info': () => this.emit('book-info', this.#item),
+        'open-external-app': () => this.emit('open-external-app', this.#item),
+    })
     constructor(params) {
         super(params)
-        this.insert_action_group('book-item', utils.addSimpleActions({
-            'open-new-window': () => this.emit('open-new-window', this.#item),
-            'remove': () => this.emit('remove-book', this.#item),
-            'export': () => this.emit('export-book', this.#item),
-            'info': () => this.emit('book-info', this.#item),
-            'open-external-app': () => this.emit('open-external-app', this.#item),
-        }))
+        this.insert_action_group('book-item', this.#actions)
+    }
+    get item() {
+        return this.#item
+    }
+    setSize(size) {
+        this.width_request = size
+        this._clamp.maximum_size = size
+        this._clamp.tightening_threshold = size
+    }
+    setStatus(status, file) {
+        this._image.setStatus(status, file)
+        enableOpenActions(this.#actions, status)
     }
     update(item, data, cover) {
+        if (item !== this.#item) this.setStatus('ok')
         this.#item = item
-        const title = formatLanguageMap(data.metadata?.title)
+        const title = getTitle(item, data)
         this._title.text = title
         this._image.load(cover?.then ? null : cover, title)
         this._progress.label = format.percent(fraction(data.progress))
@@ -258,7 +368,8 @@ const BookItem = GObject.registerClass({
 const BookRow = GObject.registerClass({
     GTypeName: 'EpubReaderBookRow',
     Template: pkg.moduleuri('ui/book-row.ui'),
-    InternalChildren: ['title', 'author', 'progress-grid', 'progress-bar', 'progress-label'],
+    InternalChildren: ['title', 'author', 'progress-grid', 'progress-bar', 'progress-label',
+        'status', 'status-label'],
     Signals: {
         'open-new-window': { param_types: [Gio.File.$gtype] },
         'remove-book': { param_types: [Gio.File.$gtype] },
@@ -268,20 +379,35 @@ const BookRow = GObject.registerClass({
     },
 }, class extends Gtk.Box {
     #item
+    #actions = utils.addSimpleActions({
+        'open-new-window': () => this.emit('open-new-window', this.#item),
+        'remove': () => this.emit('remove-book', this.#item),
+        'export': () => this.emit('export-book', this.#item),
+        'info': () => this.emit('book-info', this.#item),
+        'open-external-app': () => this.emit('open-external-app', this.#item),
+    })
     constructor(params) {
         super(params)
-        this.insert_action_group('book-item', utils.addSimpleActions({
-            'open-new-window': () => this.emit('open-new-window', this.#item),
-            'remove': () => this.emit('remove-book', this.#item),
-            'export': () => this.emit('export-book', this.#item),
-            'info': () => this.emit('book-info', this.#item),
-            'open-external-app': () => this.emit('open-external-app', this.#item),
-        }))
+        this.insert_action_group('book-item', this.#actions)
+    }
+    get item() {
+        return this.#item
+    }
+    setStatus(status, file) {
+        const unavailable = status in statusText
+        for (const widget of [this._title, this._author, this._progress_grid])
+            if (unavailable) widget.add_css_class('book-unavailable')
+            else widget.remove_css_class('book-unavailable')
+        this._status.visible = unavailable
+        if (unavailable) this._status_label.label = describeStatus(status, file)
+        this._status.tooltip_text = unavailable ? this._status_label.label : null
+        enableOpenActions(this.#actions, status)
     }
     update(item, data) {
+        if (item !== this.#item) this.setStatus('ok')
         this.#item = item
         const { metadata, progress } = data
-        const title = formatLanguageMap(metadata?.title)
+        const title = getTitle(item, data)
         this._title.label = title
 
         const author = formatAuthors(metadata)
@@ -316,6 +442,7 @@ GObject.registerClass({
     InternalChildren: ['scrolled'],
     Properties: utils.makeParams({
         'view-mode': 'string',
+        'card-size': 'int',
     }),
     Signals: {
         'load-more': { return_type: GObject.TYPE_BOOLEAN },
@@ -329,7 +456,9 @@ GObject.registerClass({
     #filterModel = utils.connect(new Gtk.FilterListModel({ filter: this.#filter }),
         { 'items-changed': () => this.#update() })
     #itemConnections = {
-        'open-new-window': (_, file) => this.root.addWindow(getBooks().getBook(file)),
+        'map': child => this.#checkStatus(child),
+        'open-new-window': (_, file) =>
+            this.#withBook(file, book => this.root.addWindow(book)),
         'remove-book': (_, file) => this.removeBook(file),
         'export-book': (_, file) => {
             const data = getBooks().readFile(file)
@@ -338,10 +467,12 @@ GObject.registerClass({
         'book-info': (_, file) => {
             const books = getBooks()
             const { metadata } = books.readFile(file)
+            if (!metadata) return
             const cover = books.readCover(metadata.identifier)
             makeBookInfoWindow(this.get_root(), metadata, cover)
         },
-        'open-external-app': (_, file) => this.openWithExternalApp(getBooks().getBook(file)),
+        'open-external-app': (_, file) =>
+            this.#withBook(file, book => this.openWithExternalApp(book)),
     }
     actionGroup = utils.addMethods(this, {
         props: ['view-mode'],
@@ -354,7 +485,39 @@ GObject.registerClass({
         })
         const show = () => this.view_mode === 'list' ? this.showList() : this.showGrid()
         this.connect('notify::view-mode', show)
+        this.connect('notify::card-size', () => {
+            utils.walk(this._scrolled, widget => {
+                if (widget instanceof BookItem) widget.setSize(cardSizes[this.card_size])
+            })
+        })
         show()
+    }
+    // files can be moved or deleted at any time, so always check again
+    // whenever the item is shown
+    #checkStatus(child) {
+        const { item } = child
+        if (item) getBooks().locateBook(item).then(({ status, file }) => {
+            // the widget could have been reused for another book
+            if (child.item === item) child.setStatus(status, file)
+        }).catch(e => console.error(e))
+    }
+    #withBook(item, f) {
+        getBooks().locateBook(item).then(({ status, file }) => {
+            if (status === 'ok') return f(file)
+            utils.walk(this._scrolled, widget => {
+                if ((widget instanceof BookItem || widget instanceof BookRow)
+                    && widget.item === item) widget.setStatus(status, file)
+            })
+            this.root.add_toast(new Adw.Toast({
+                title: describeStatus(status, file),
+                use_markup: false,
+                // don't wait for the progress of imports, which is also a toast
+                priority: Adw.ToastPriority.HIGH,
+            }))
+        }).catch(e => console.error(e))
+    }
+    open(item) {
+        this.#withBook(item, book => this.root.openFile(book))
     }
     #checkAdjustment(adj) {
         if (this.#done || this.#loading) return
@@ -385,14 +548,18 @@ GObject.registerClass({
             vscroll_policy: Gtk.ScrollablePolicy.NATURAL,
             model: new Gtk.NoSelection({ model: this.#filterModel }),
             factory: utils.connect(new Gtk.SignalListItemFactory(), {
-                'setup': (_, item) => item.child =
-                    utils.connect(new BookItem(), this.#itemConnections),
+                'setup': (_, item) => {
+                    const child = utils.connect(new BookItem(), this.#itemConnections)
+                    child.setSize(cardSizes[this.card_size])
+                    item.child = child
+                },
                 'bind': (_, { child, item }) => {
                     const { cover, data } = this.#getData(item, showCovers)
                     child.update(item, data, cover)
                     if (cover?.then) cover
                         .then(cover => child.update(item, data, cover))
                         .catch(e => console.warn(e))
+                    if (child.get_mapped()) this.#checkStatus(child)
                 },
             }),
         }), {
@@ -413,6 +580,7 @@ GObject.registerClass({
                     'bind': (_, { child, item }) => {
                         const { data } = this.#getData(item, false)
                         child.update(item, data)
+                        if (child.get_mapped()) this.#checkStatus(child)
                     },
                 }),
             }), 'book-list'), {
@@ -655,6 +823,9 @@ GObject.registerClass({
             })
     }
     vfunc_unroot() {
+        // this unroots the children; without it they'd keep pointing to the
+        // window after it's gone, which can crash the app
+        super.vfunc_unroot()
         this.child?.unparent()
         this.child?.run_dispose()
     }
@@ -804,7 +975,7 @@ export const Library = GObject.registerClass({
         'sidebar-list-box', 'main-stack',
         'library-toolbar-view', 'catalog-toolbar-view',
         'books-view', 'search-bar', 'search-entry',
-        'opds-view',
+        'opds-view', 'view-mode-button', 'library-menu-button', 'catalog-menu-button',
     ],
 }, class extends Gtk.Box {
     constructor(params) {
@@ -910,13 +1081,23 @@ export const Library = GObject.registerClass({
         const books = getBooks()
 
         utils.connect(this._books_view, {
-            'activate': (_, item) => this.root.openFile(books.getBook(item)),
+            'activate': (view, item) => view.open(item),
             'load-more': () => books.loadMore(1),
             'load-all': () => books.loadMore(Infinity),
         })
         this._books_view.setModel(books)
         this._books_view.view_mode = 'grid'
-        utils.bindSettings('library', this._books_view, ['view-mode'])
+        this._books_view.card_size = 2
+        utils.bindSettings('library', this._books_view, ['view-mode', 'card-size'])
+        this.#setupViewModeButton()
+        for (const button of [this._library_menu_button, this._catalog_menu_button]) {
+            const section = new Gio.Menu()
+            section.append_submenu(_('Theme'), makeThemeMenu('app.theme'))
+            // put it before "About"
+            const menu = button.menu_model
+            menu.insert_section(menu.get_n_items() - 1, null, section)
+        }
+        this.#setupCardSizeScale()
         books.loadMore(10)
 
         this._search_bar.connect_entry(this._search_entry)
@@ -925,6 +1106,64 @@ export const Library = GObject.registerClass({
 
         this.insert_action_group('library', this._books_view.actionGroup)
         this.insert_action_group('catalog', this._opds_view.actionGroup)
+    }
+    #setupViewModeButton() {
+        const view = this._books_view
+        const button = this._view_mode_button
+        // show what it would be switched to
+        const update = () => Object.assign(button, view.view_mode === 'list' ? {
+            icon_name: 'view-grid-symbolic',
+            tooltip_text: _('Grid View'),
+        } : {
+            icon_name: 'view-list-symbolic',
+            tooltip_text: _('List View'),
+        })
+        view.connect('notify::view-mode', update)
+        button.connect('clicked', () =>
+            view.view_mode = view.view_mode === 'list' ? 'grid' : 'list')
+        update()
+    }
+    #setupCardSizeScale() {
+        const view = this._books_view
+        const labels = [_('Small'), _('Medium'), _('Normal'), _('Large'), _('XLarge')]
+        const scale = new Gtk.Scale({
+            adjustment: new Gtk.Adjustment({
+                upper: labels.length - 1,
+                step_increment: 1,
+                page_increment: 1,
+            }),
+            draw_value: false,
+            has_origin: false,
+            round_digits: 0,
+            width_request: 300,
+        })
+        labels.forEach((label, i) => scale.add_mark(i, Gtk.PositionType.BOTTOM,
+            `<small>${GLib.markup_escape_text(label, -1)}</small>`))
+        scale.update_property([Gtk.AccessibleProperty.LABEL], [_('Card Size')])
+        scale.set_value(view.card_size)
+        scale.connect('value-changed', () => {
+            const value = Math.round(scale.get_value())
+            if (value !== view.card_size) view.card_size = value
+        })
+        view.connect('notify::card-size', () => scale.set_value(view.card_size))
+
+        const box = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            margin_start: 12,
+            margin_end: 12,
+            margin_top: 6,
+        })
+        box.append(utils.addClass(new Gtk.Label({
+            label: _('Card Size'),
+            xalign: 0,
+        }), 'caption-heading', 'dim-label'))
+        box.append(scale)
+        this._library_menu_button.popover.add_child(box, 'card-size')
+
+        // there are no cards in the list view
+        const update = () => box.sensitive = view.view_mode !== 'list'
+        view.connect('notify::view-mode', update)
+        update()
     }
     #addCatalog(url) {
         this._sidebar_list_box.select_row(null)

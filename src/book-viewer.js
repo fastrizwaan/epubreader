@@ -10,7 +10,7 @@ import { gettext as _ } from 'gettext'
 
 import * as utils from './utils.js'
 import * as format from './format.js'
-import { WebView, setCurrentBookPath } from './webview.js'
+import { WebView, getBookURL } from './webview.js'
 
 import './toc.js'
 import './search.js'
@@ -19,7 +19,7 @@ import { AnnotationPopover, importAnnotations, exportAnnotations } from './annot
 import { SelectionPopover } from './selection-tools.js'
 import { ImageViewer } from './image-viewer.js'
 import { formatLanguageMap, formatAuthors, makeBookInfoWindow } from './book-info.js'
-import { themes, getTheme, invertTheme, themeWindow } from './themes.js'
+import { themes, getTheme, invertTheme, themeWindow, makeThemeMenu } from './themes.js'
 import { dataStore, BookData } from './data.js'
 
 // for use in the WebView
@@ -54,6 +54,8 @@ const ViewSettings = utils.makeDataClass('EpubReaderViewSettings', {
     'max-inline-size': 'uint',
     'max-block-size': 'uint',
     'max-column-count': 'uint',
+    'column-width': 'uint',
+    'column-spacing': 'uint',
     'scrolled': 'boolean',
     'animated': 'boolean',
     'invert': 'boolean',
@@ -61,6 +63,22 @@ const ViewSettings = utils.makeDataClass('EpubReaderViewSettings', {
     'autohide-cursor': 'boolean',
     'override-font': 'boolean',
 })
+
+// in pixels; 0 is for using the maximum inline size and number of columns
+const columnWidths = [0, 50, 100, 150, 180, 200, 250, 300, 350, 400, 450, 500,
+    550, 600, 650, 700, 750, 800, 850, 900, 950, 1000]
+
+const makeColumnWidthMenu = action => {
+    const menu = new Gio.Menu()
+    for (const width of columnWidths) {
+        const item = Gio.MenuItem.new(width
+            // Translators: this is the width of columns, in pixels
+            ? format.vprintf(_('%d px'), [width]) : _('Default'), null)
+        item.set_action_and_target_value(action, new GLib.Variant('u', width))
+        menu.append_item(item)
+    }
+    return menu
+}
 
 const FontSettings = utils.makeDataClass('EpubReaderFontSettings', {
     'serif': 'string',
@@ -85,7 +103,7 @@ const ViewPreferencesWindow = GObject.registerClass({
         'serif-font', 'sans-serif-font', 'monospace-font',
         'default-font-size', 'minimum-font-size',
         'line-height', 'justify', 'hyphenate', 'gap',
-        'max-inline-size', 'max-block-size', 'max-column-count',
+        'max-inline-size', 'max-block-size', 'max-column-count', 'column-spacing',
         'theme-flow-box',
         'reduce-animation',
     ],
@@ -108,6 +126,7 @@ const ViewPreferencesWindow = GObject.registerClass({
             'max-inline-size': [this._max_inline_size, 'value'],
             'max-block-size': [this._max_block_size, 'value'],
             'max-column-count': [this._max_column_count, 'value'],
+            'column-spacing': [this._column_spacing, 'value'],
             'animated': [this._reduce_animation, 'active', true],
             'override-font': [this._override_font, 'active'],
         })
@@ -188,6 +207,7 @@ GObject.registerClass({
     #bookReady = false
     #pinchFactor = 1
     #dialogOpened = false
+    #scrolled = false
     fontSettings = new FontSettings({
         'serif': 'Serif 12',
         'sans-serif': 'Sans 12',
@@ -204,6 +224,8 @@ GObject.registerClass({
         'max-inline-size': 720,
         'max-block-size': 1440,
         'max-column-count': 2,
+        'column-width': 0,
+        'column-spacing': 50,
         'scrolled': false,
         'animated': true,
     })
@@ -214,10 +236,16 @@ GObject.registerClass({
             this.emit('show-selection', payload))
         this.#webView.registerHandler('viewer', payload => {
             if (payload.type === 'ready') {
-                this.#exec('init', { uiText, bookPath: this.#path })
+                this.#exec('init', {
+                    uiText,
+                    bookPath: this.#path,
+                    bookURL: getBookURL(this.#path),
+                })
                 initSelection()
             }
             else if (payload.type === 'pinch-zoom') this.#pinchFactor = payload.scale
+            // it can be scrolled even if the setting is off, see `column-width`
+            else if (payload.type === 'flow-change') this.#scrolled = payload.scrolled
             else if (payload.type === 'history-index-change') {
                 this.actionGroup.lookup_action('back').enabled = payload.canGoBack
                 this.actionGroup.lookup_action('forward').enabled = payload.canGoForward
@@ -245,7 +273,7 @@ GObject.registerClass({
             'scroll-begin': () => isDiscrete = false,
             'scroll': (_, dx, dy) => {
                 if (this.#pinchFactor > 1
-                    || this.viewSettings.scrolled
+                    || this.#scrolled
                     || this.#dialogOpened) return false
                 if (isDiscrete) scrollPageAsync(dx, dy)
                 else {
@@ -324,6 +352,8 @@ GObject.registerClass({
                 maxInlineSize: view.max_inline_size,
                 maxBlockSize: view.max_block_size,
                 maxColumnCount: view.max_column_count,
+                columnWidth: view.column_width,
+                columnSpacing: view.column_spacing,
                 flow: view.scrolled ? 'scrolled' : 'paginated',
                 animated: view.animated,
             },
@@ -344,8 +374,8 @@ GObject.registerClass({
     }
     open(file) {
         this.#bookReady = false
+        this.#scrolled = false
         if (file) this.#path = file.get_path()
-        setCurrentBookPath(this.#path)
         this.#webView.loadURI('epubreader:///reader/reader.html')
             .catch(e => console.error(e))
     }
@@ -478,12 +508,13 @@ export const importFiles = files => {
     }
     const open = async file => {
         currentFile = file
-        setCurrentBookPath(file.get_path())
-        await webView.exec('loadBook', file.get_path())
-        await new Promise((resolve, reject) => {
+        const path = file.get_path()
+        const promise = new Promise((resolve, reject) => {
             resolveFile = resolve
             rejectFile = reject
         })
+        await webView.exec('loadBook', { bookPath: path, bookURL: getBookURL(path) })
+        await promise
     }
     return new Promise((resolve, reject) => {
         webView.registerHandler('viewer', payload => {
@@ -499,7 +530,7 @@ export const importFiles = files => {
                     resolve(results)
                 })
                 .catch(reject)
-            else if (payload.type === 'book-error') rejectFile(payload.id)
+            else if (payload.type === 'book-error') rejectFile(payload.id ?? payload.message)
             else if (payload.type === 'book-ready')
                 save(payload.book).then(resolveFile).catch(rejectFile)
         })
@@ -622,8 +653,12 @@ export const BookViewer = GObject.registerClass({
         onSidebarCollapsedChanged(this._flap)
         utils.connect(this._flap, {
             'notify::collapsed': onSidebarCollapsedChanged,
-            'notify::show-sidebar': flap =>
-                (flap.show_sidebar ? this._library_button : this._view).grab_focus(),
+            'notify::show-sidebar': flap => {
+                // this can change when the viewer is being closed
+                if (!this.get_root()) return
+                const target = flap.show_sidebar ? this._library_button : this._view
+                target.grab_focus()
+            },
         })
 
         // revealers
@@ -740,6 +775,13 @@ export const BookViewer = GObject.registerClass({
             'notify::volume': box => this._view.mediaOverlaySetVolume(box.volume),
             'notify::rate': box => this._view.mediaOverlaySetRate(box.rate),
         })
+
+        const appearanceMenu = new Gio.Menu()
+        appearanceMenu.append_submenu(_('Theme'), makeThemeMenu('view.theme'))
+        appearanceMenu.append_submenu(_('Column Width'),
+            makeColumnWidthMenu('view.column-width'))
+        // put it after the light/dark style selector
+        this._view_popover.menu_model.insert_section(1, null, appearanceMenu)
 
         // setup actions
         const actions = utils.addMethods(this, {
@@ -1081,6 +1123,9 @@ export const BookViewer = GObject.registerClass({
         dialog.present(this.root)
     }
     vfunc_unroot() {
+        // this unroots the children; without it they'd keep pointing to the
+        // window after it's gone, which can crash the app
+        super.vfunc_unroot()
         this._navbar.tts_box.kill()
         this._view.viewSettings.unbindSettings()
         this._view.fontSettings.unbindSettings()
