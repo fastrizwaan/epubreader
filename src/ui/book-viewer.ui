@@ -221,6 +221,8 @@
       <property name="enable-show-gesture">False</property>
       <property name="sidebar-width-unit">px</property>
       <property name="min-sidebar-width">270</property>
+      <property name="max-sidebar-width">322</property>
+      <property name="sidebar-width-fraction">1</property>
       <child type="sidebar">
         <object class="GtkOverlay" id="sidebar">
           <child type="overlay">
@@ -348,13 +350,20 @@
                           <property name="orientation">vertical</property>
                           <child>
                             <object class="GtkBox" id="book-info">
-                              <property name="margin-start">12</property>
+                              <property name="margin-start">9</property>
+                              <property name="margin-end">12</property>
                               <property name="margin-bottom">12</property>
                               <property name="margin-top">3</property>
                               <property name="spacing">6</property>
                               <child>
-                                <object class="GtkImage" id="book-cover">
-                                  <property name="pixel-size">72</property>
+                                <object class="GtkButton">
+                                  <property name="valign">center</property>
+                                  <property name="action-name">viewer.show-info</property>
+                                  <property name="tooltip-text" translatable="yes">About This Book</property>
+                                  <style><class name="flat"/><class name="cover-button"/></style>
+                                  <child>
+                                    <object class="GtkImage" id="book-cover"/>
+                                  </child>
                                 </object>
                               </child>
                               <child>
@@ -383,16 +392,6 @@
                                       <style><class name="caption"/></style>
                                     </object>
                                   </child>
-                                </object>
-                              </child>
-                              <child>
-                                <object class="GtkButton">
-                                  <property name="valign">center</property>
-                                  <property name="margin-end">6</property>
-                                  <property name="icon-name">help-about-symbolic</property>
-                                  <property name="action-name">viewer.show-info</property>
-                                  <property name="tooltip-text" translatable="yes">About This Book</property>
-                                  <style><class name="circular"/><class name="flat"/></style>
                                 </object>
                               </child>
                             </object>

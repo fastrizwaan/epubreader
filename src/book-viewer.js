@@ -668,21 +668,12 @@ export const BookViewer = GObject.registerClass({
         this._resize_handle.cursor = Gdk.Cursor.new_from_name('col-resize', null)
         this._resize_handle.add_controller(utils.connect(new Gtk.GestureDrag(), {
             'drag-update': (_, x) => {
-                if (this._flap.collapsed) {
-                    this._flap.max_sidebar_width += x
-                } else {
-                    const sidebarWidth = this._sidebar.get_width() + x
-                    const totalWidth = this.get_width()
-                    this._flap.sidebar_width_fraction =
-                        Math.max(0, Math.min(1, sidebarWidth / totalWidth))
-                }
+                const { min_sidebar_width: min, max_sidebar_width: width } = this._flap
+                this._flap.max_sidebar_width =
+                    Math.max(min, Math.min(this.get_width() / 2, width + x))
             },
         }))
-        const onSidebarCollapsedChanged = flap =>
-            flap.max_sidebar_width = flap.collapsed ? 300 : 360
-        onSidebarCollapsedChanged(this._flap)
         utils.connect(this._flap, {
-            'notify::collapsed': onSidebarCollapsedChanged,
             'notify::show-sidebar': flap => {
                 // this can change when the viewer is being closed
                 if (!this.get_root()) return
@@ -919,9 +910,10 @@ export const BookViewer = GObject.registerClass({
         this.#cover = cover
         if (cover) {
             this._book_cover.set_from_pixbuf(cover)
-            this._book_cover.show()
+            this._book_cover.pixel_size = 72
         } else {
-            this._book_cover.hide()
+            this._book_cover.icon_name = 'help-about-symbolic'
+            this._book_cover.pixel_size = 24
         }
 
         book.metadata.identifier ||= makeIdentifier(this.#file)

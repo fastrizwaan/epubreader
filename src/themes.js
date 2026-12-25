@@ -120,6 +120,11 @@ const getVariables = ({ fg, bg, link, sidebar }, isDark) => {
             --accent-color: ${link};`
 }
 
+// the line between the sidebar and the page; the default one is covered by the
+// background of the sidebar
+const getSplitterColor = ({ fg, sidebar }) =>
+    `color-mix(in srgb, ${sidebar} 75%, ${fg})`
+
 const themeCssProvider = new Gtk.CssProvider()
 themeCssProvider.load_from_data(`
     .theme-container .card {
@@ -135,6 +140,13 @@ themeCssProvider.load_from_data(`
         }
         .sidebar-${id}:not(.background) toolbarview {
             background: ${theme.light.sidebar};
+            --splitter-color: ${getSplitterColor(theme.light)};
+        }
+        .sidebar-${id}:not(.background) toolbarview:dir(ltr) {
+            box-shadow: inset -1px 0 var(--splitter-color);
+        }
+        .sidebar-${id}:not(.background) toolbarview:dir(rtl) {
+            box-shadow: inset 1px 0 var(--splitter-color);
         }
         .is-dark .${id}, .is-dark .sidebar-${id}:not(.background) {
             color: ${theme.dark.fg};
@@ -142,6 +154,7 @@ themeCssProvider.load_from_data(`
         }
         .is-dark .sidebar-${id}:not(.background) toolbarview {
             background: ${theme.dark.sidebar};
+            --splitter-color: ${getSplitterColor(theme.dark)};
         }
         .${id} highlight {
             background: ${theme.light.link};

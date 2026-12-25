@@ -330,6 +330,9 @@ export const Application = GObject.registerClass({
             .large-button {
                 padding: 6px;
             }
+            .cover-button {
+                padding: 3px;
+            }
             .chips button {
                 border-radius: 9999px;
             }
