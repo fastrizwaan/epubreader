@@ -2,6 +2,18 @@
 <menu id="book-menu">
   <section>
     <item>
+      <attribute name="label" translatable="yes">Pin Sidebar</attribute>
+      <attribute name="action">viewer.pin-sidebar</attribute>
+      <attribute name="hidden-when">action-disabled</attribute>
+    </item>
+    <item>
+      <attribute name="label" translatable="yes">Unpin Sidebar</attribute>
+      <attribute name="action">viewer.unpin-sidebar</attribute>
+      <attribute name="hidden-when">action-disabled</attribute>
+    </item>
+  </section>
+  <section>
+    <item>
       <attribute name="label" translatable="yes">New Window</attribute>
       <attribute name="action">win.new-window</attribute>
     </item>
@@ -208,6 +220,7 @@
     <object class="AdwOverlaySplitView" id="flap">
       <property name="enable-show-gesture">False</property>
       <property name="sidebar-width-unit">px</property>
+      <property name="min-sidebar-width">270</property>
       <child type="sidebar">
         <object class="GtkOverlay" id="sidebar">
           <child type="overlay">
@@ -222,7 +235,10 @@
                 <object class="AdwHeaderBar">
                   <property name="show-end-title-buttons">false</property>
                   <property name="title-widget">
-                    <object class="GtkLabel"/>
+                    <object class="GtkLabel" id="app-title">
+                      <property name="ellipsize">end</property>
+                      <style><class name="title"/></style>
+                    </object>
                   </property>
                   <child type="start">
                     <object class="GtkButton" id="library-button">
@@ -232,228 +248,250 @@
                     </object>
                   </child>
                   <child type="end">
-                    <object class="GtkToggleButton" id="pin-button">
-                      <property name="icon-name">pin-symbolic</property>
-                      <property name="tooltip-text" translatable="yes">Pin Sidebar</property>
-                      <property name="active" bind-source="EpubReaderBookViewer" bind-property="fold-sidebar" bind-flags="sync-create|bidirectional|invert-boolean"/>
-                      <style><class name="circular"/><class name="raised"/><class name="small-button"/></style>
-                    </object>
-                  </child>
-                  <child type="end">
                     <object class="GtkMenuButton" id="book-menu-button">
                       <property name="icon-name">open-menu-symbolic</property>
                       <property name="tooltip-text" translatable="yes">Book Menu</property>
                       <property name="menu-model">book-menu</property>
                     </object>
                   </child>
-                  <child type="end">
-                    <object class="GtkToggleButton">
-                      <property name="icon-name">edit-find-symbolic</property>
-                      <property name="tooltip-text" translatable="yes">Find</property>
-                      <property name="active" bind-source="search-bar" bind-property="search-mode-enabled" bind-flags="sync-create|bidirectional"/>
-                    </object>
-                  </child>
-                </object>
-              </child>
-              <child type="top">
-                <object class="GtkSearchBar" id="search-bar">
-                  <child>
-                    <object class="GtkBox">
-                      <style><class name="linked"/></style>
-                      <child>
-                        <object class="GtkEntry" id="search-entry">
-                          <property name="hexpand">True</property>
-                          <property name="primary-icon-name">edit-find-symbolic</property>
-                          <property name="secondary-icon-name"></property>
-                          <property name="placeholder-text" translatable="yes">Find in book…</property>
-                          <style><class name="search"/></style>
-                        </object>
-                      </child>
-                      <child>
-                        <object class="GtkMenuButton">
-                          <property name="icon-name">pan-down-symbolic</property>
-                          <property name="menu-model">search-menu</property>
-                        </object>
-                      </child>
-                    </object>
-                  </child>
                 </object>
               </child>
               <child type="bottom">
-                <object class="AdwInlineViewSwitcher" id="contents-stack-switcher">
-                  <property name="stack">contents-stack</property>
-                  <property name="display-mode">icons</property>
+                <object class="GtkBox">
+                  <property name="spacing">2</property>
                   <property name="margin-top">6</property>
                   <property name="margin-bottom">6</property>
                   <property name="margin-start">6</property>
                   <property name="margin-end">6</property>
+                  <child>
+                    <object class="GtkToggleButton">
+                      <property name="hexpand">True</property>
+                      <property name="icon-name">view-list-symbolic</property>
+                      <property name="tooltip-text" translatable="yes">Contents</property>
+                      <property name="action-name">viewer.sidebar-page</property>
+                      <property name="action-target">'toc'</property>
+                      <style><class name="flat"/></style>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="GtkToggleButton">
+                      <property name="hexpand">True</property>
+                      <property name="icon-name">document-edit-symbolic</property>
+                      <property name="tooltip-text" translatable="yes">Annotations</property>
+                      <property name="action-name">viewer.sidebar-page</property>
+                      <property name="action-target">'annotations'</property>
+                      <style><class name="flat"/></style>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="GtkToggleButton">
+                      <property name="hexpand">True</property>
+                      <property name="icon-name">user-bookmarks-symbolic</property>
+                      <property name="tooltip-text" translatable="yes">Bookmarks</property>
+                      <property name="action-name">viewer.sidebar-page</property>
+                      <property name="action-target">'bookmarks'</property>
+                      <style><class name="flat"/></style>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="GtkToggleButton">
+                      <property name="hexpand">True</property>
+                      <property name="icon-name">media-playback-start-symbolic</property>
+                      <property name="tooltip-text" translatable="yes">Narration</property>
+                      <property name="action-name">viewer.sidebar-page</property>
+                      <property name="action-target">'narration'</property>
+                      <style><class name="flat"/></style>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="GtkToggleButton">
+                      <property name="hexpand">True</property>
+                      <property name="icon-name">accessories-dictionary-symbolic</property>
+                      <property name="tooltip-text" translatable="yes">Dictionary</property>
+                      <property name="action-name">viewer.sidebar-page</property>
+                      <property name="action-target">'dictionary'</property>
+                      <style><class name="flat"/></style>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="GtkToggleButton">
+                      <property name="hexpand">True</property>
+                      <property name="icon-name">edit-find-symbolic</property>
+                      <property name="tooltip-text" translatable="yes">Find in Book</property>
+                      <property name="action-name">viewer.sidebar-page</property>
+                      <property name="action-target">'search'</property>
+                      <style><class name="flat"/></style>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="GtkToggleButton">
+                      <property name="hexpand">True</property>
+                      <property name="icon-name">format-text-rich-symbolic</property>
+                      <property name="tooltip-text" translatable="yes">Font</property>
+                      <property name="action-name">viewer.sidebar-page</property>
+                      <property name="action-target">'font'</property>
+                      <style><class name="flat"/></style>
+                    </object>
+                  </child>
                 </object>
               </child>
               <child>
-                <object class="GtkStack" id="sidebar-stack">
+                <object class="AdwViewStack" id="contents-stack">
+                  <property name="vexpand">True</property>
                   <child>
-                    <object class="GtkStackPage">
-                      <property name="name">main</property>
+                    <object class="AdwViewStackPage">
+                      <property name="name">toc</property>
+                      <property name="title" translatable="yes">Contents</property>
+                      <property name="icon-name">view-list-symbolic</property>
                       <property name="child">
                         <object class="GtkBox">
                           <property name="orientation">vertical</property>
                           <child>
-                            <object class="AdwViewStack" id="contents-stack">
+                            <object class="GtkBox" id="book-info">
+                              <property name="margin-start">12</property>
+                              <property name="margin-bottom">12</property>
+                              <property name="margin-top">3</property>
+                              <property name="spacing">6</property>
+                              <child>
+                                <object class="GtkImage" id="book-cover">
+                                  <property name="pixel-size">72</property>
+                                </object>
+                              </child>
+                              <child>
+                                <object class="GtkBox">
+                                  <property name="orientation">vertical</property>
+                                  <property name="valign">center</property>
+                                  <property name="spacing">6</property>
+                                  <child>
+                                    <object class="GtkLabel" id="book-title">
+                                      <property name="hexpand">True</property>
+                                      <property name="xalign">0</property>
+                                      <property name="wrap">True</property>
+                                      <property name="ellipsize">end</property>
+                                      <property name="lines">2</property>
+                                      <property name="max-width-chars">1</property>
+                                      <style><class name="heading"/></style>
+                                    </object>
+                                  </child>
+                                  <child>
+                                    <object class="GtkLabel" id="book-author">
+                                      <property name="hexpand">True</property>
+                                      <property name="xalign">0</property>
+                                      <property name="ellipsize">end</property>
+                                      <property name="lines">1</property>
+                                      <property name="max-width-chars">1</property>
+                                      <style><class name="caption"/></style>
+                                    </object>
+                                  </child>
+                                </object>
+                              </child>
+                              <child>
+                                <object class="GtkButton">
+                                  <property name="valign">center</property>
+                                  <property name="margin-end">6</property>
+                                  <property name="icon-name">help-about-symbolic</property>
+                                  <property name="action-name">viewer.show-info</property>
+                                  <property name="tooltip-text" translatable="yes">About This Book</property>
+                                  <style><class name="circular"/><class name="flat"/></style>
+                                </object>
+                              </child>
+                            </object>
+                          </child>
+                          <child>
+                            <object class="GtkScrolledWindow">
                               <property name="vexpand">True</property>
                               <child>
-                                <object class="AdwViewStackPage">
-                                  <property name="name">toc</property>
-                                  <property name="title" translatable="yes">Contents</property>
-                                  <property name="icon-name">view-list-symbolic</property>
-                                  <property name="child">
-                                    <object class="GtkBox">
-                                      <property name="orientation">vertical</property>
-                                      <child>
-                                        <object class="GtkBox" id="book-info">
-                                          <property name="margin-start">12</property>
-                                          <property name="margin-bottom">12</property>
-                                          <property name="margin-top">3</property>
-                                          <property name="spacing">6</property>
-                                          <child>
-                                            <object class="GtkImage" id="book-cover">
-                                              <property name="pixel-size">72</property>
-                                            </object>
-                                          </child>
-                                          <child>
-                                            <object class="GtkBox">
-                                              <property name="orientation">vertical</property>
-                                              <property name="valign">center</property>
-                                              <property name="spacing">6</property>
-                                              <child>
-                                                <object class="GtkLabel" id="book-title">
-                                                  <property name="hexpand">True</property>
-                                                  <property name="xalign">0</property>
-                                                  <property name="wrap">True</property>
-                                                  <property name="ellipsize">end</property>
-                                                  <property name="lines">2</property>
-                                                  <property name="max-width-chars">1</property>
-                                                  <style><class name="heading"/></style>
-                                                </object>
-                                              </child>
-                                              <child>
-                                                <object class="GtkLabel" id="book-author">
-                                                  <property name="hexpand">True</property>
-                                                  <property name="xalign">0</property>
-                                                  <property name="ellipsize">end</property>
-                                                  <property name="lines">1</property>
-                                                  <property name="max-width-chars">1</property>
-                                                  <style><class name="caption"/></style>
-                                                </object>
-                                              </child>
-                                            </object>
-                                          </child>
-                                          <child>
-                                            <object class="GtkButton">
-                                              <property name="valign">center</property>
-                                              <property name="margin-end">6</property>
-                                              <property name="icon-name">help-about-symbolic</property>
-                                              <property name="action-name">viewer.show-info</property>
-                                              <property name="tooltip-text" translatable="yes">About This Book</property>
-                                              <style><class name="circular"/><class name="flat"/></style>
-                                            </object>
-                                          </child>
-                                        </object>
-                                      </child>
-                                      <child>
-                                        <object class="GtkScrolledWindow">
-                                          <property name="vexpand">True</property>
-                                          <child>
-                                            <object class="EpubReaderTOCView" id="toc-view">
-                                              <style><class name="navigation-sidebar"/></style>
-                                            </object>
-                                          </child>
-                                        </object>
-                                      </child>
-                                    </object>
-                                  </property>
+                                <object class="EpubReaderTOCView" id="toc-view">
+                                  <style><class name="navigation-sidebar"/></style>
                                 </object>
                               </child>
-                              <child>
-                                <object class="AdwViewStackPage">
-                                  <property name="name">annotations</property>
-                                  <property name="title" translatable="yes">Annotations</property>
+                            </object>
+                          </child>
+                        </object>
+                      </property>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="AdwViewStackPage">
+                      <property name="name">annotations</property>
+                      <property name="title" translatable="yes">Annotations</property>
+                      <property name="icon-name">document-edit-symbolic</property>
+                      <property name="child">
+                        <object class="GtkStack" id="annotation-stack">
+                          <child>
+                            <object class="GtkStackPage">
+                              <property name="name">empty</property>
+                              <property name="child">
+                                <object class="AdwStatusPage">
+                                  <property name="vexpand">true</property>
                                   <property name="icon-name">document-edit-symbolic</property>
-                                  <property name="child">
-                                    <object class="GtkStack" id="annotation-stack">
+                                  <property name="title" translatable="yes">No Annotations</property>
+                                  <property name="description" translatable="yes">Select some text to add annotations</property>
+                                  <style><class name="compact"/></style>
+                                </object>
+                              </property>
+                            </object>
+                          </child>
+                          <child>
+                            <object class="GtkStackPage">
+                              <property name="name">main</property>
+                              <property name="child">
+                                <object class="GtkBox">
+                                  <property name="orientation">vertical</property>
+                                  <child>
+                                    <object class="GtkScrolledWindow">
+                                      <property name="vexpand">true</property>
                                       <child>
-                                        <object class="GtkStackPage">
-                                          <property name="name">empty</property>
-                                          <property name="child">
-                                            <object class="AdwStatusPage">
-                                              <property name="vexpand">true</property>
-                                              <property name="icon-name">document-edit-symbolic</property>
-                                              <property name="title" translatable="yes">No Annotations</property>
-                                              <property name="description" translatable="yes">Select some text to add annotations</property>
-                                              <style><class name="compact"/></style>
-                                            </object>
-                                          </property>
-                                        </object>
-                                      </child>
-                                      <child>
-                                        <object class="GtkStackPage">
-                                          <property name="name">main</property>
-                                          <property name="child">
-                                            <object class="GtkBox">
-                                              <property name="orientation">vertical</property>
-                                              <child>
-                                                <object class="GtkScrolledWindow">
-                                                  <property name="vexpand">true</property>
-                                                  <child>
-                                                    <object class="EpubReaderAnnotationView" id="annotation-view">
-                                                      <property name="editable">True</property>
-                                                      <property name="single-click-activate">True</property>
-                                                      <style><class name="card-sidebar"/></style>
-                                                    </object>
-                                                  </child>
-                                                </object>
-                                              </child>
-                                              <child>
-                                                <object class="GtkSearchEntry" id="annotation-search-entry">
-                                                  <property name="margin-top">6</property>
-                                                  <property name="margin-bottom">6</property>
-                                                  <property name="margin-start">6</property>
-                                                  <property name="margin-end">6</property>
-                                                  <property name="placeholder-text" translatable="yes">Filter annotations…</property>
-                                                </object>
-                                              </child>
-                                            </object>
-                                          </property>
+                                        <object class="EpubReaderAnnotationView" id="annotation-view">
+                                          <property name="editable">True</property>
+                                          <property name="single-click-activate">True</property>
+                                          <style><class name="card-sidebar"/></style>
                                         </object>
                                       </child>
                                     </object>
-                                  </property>
+                                  </child>
+                                  <child>
+                                    <object class="GtkSearchEntry" id="annotation-search-entry">
+                                      <property name="margin-top">6</property>
+                                      <property name="margin-bottom">6</property>
+                                      <property name="margin-start">6</property>
+                                      <property name="margin-end">6</property>
+                                      <property name="placeholder-text" translatable="yes">Filter annotations…</property>
+                                    </object>
+                                  </child>
                                 </object>
-                              </child>
-                              <child>
-                                <object class="AdwViewStackPage">
-                                  <property name="name">bookmarks</property>
-                                  <property name="title" translatable="yes">Bookmarks</property>
+                              </property>
+                            </object>
+                          </child>
+                        </object>
+                      </property>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="AdwViewStackPage">
+                      <property name="name">bookmarks</property>
+                      <property name="title" translatable="yes">Bookmarks</property>
+                      <property name="icon-name">user-bookmarks-symbolic</property>
+                      <property name="child">
+                        <object class="GtkStack" id="bookmark-stack">
+                          <child>
+                            <object class="GtkStackPage">
+                              <property name="name">empty</property>
+                              <property name="child">
+                                <object class="AdwStatusPage">
+                                  <property name="vexpand">true</property>
                                   <property name="icon-name">user-bookmarks-symbolic</property>
-                                  <property name="child">
-                                    <object class="GtkStack" id="bookmark-stack">
-                                      <child>
-                                        <object class="GtkStackPage">
-                                          <property name="name">empty</property>
-                                          <property name="child">
-                                            <object class="AdwStatusPage">
-                                              <property name="vexpand">true</property>
-                                              <property name="icon-name">user-bookmarks-symbolic</property>
-                                              <property name="title" translatable="yes">No Bookmarks</property>
-                                              <property name="description" translatable="yes">Add some bookmarks to see them here</property>
-                                              <style><class name="compact"/></style>
-                                            </object>
-                                          </property>
-                                        </object>
-                                      </child>
-                                      <child>
-                                        <object class="GtkStackPage">
-                                          <property name="name">main</property>
-                                          <property name="child">
+                                  <property name="title" translatable="yes">No Bookmarks</property>
+                                  <property name="description" translatable="yes">Add some bookmarks to see them here</property>
+                                  <style><class name="compact"/></style>
+                                </object>
+                              </property>
+                            </object>
+                          </child>
+                          <child>
+                            <object class="GtkStackPage">
+                              <property name="name">main</property>
+                              <property name="child">
 	                                          <object class="GtkScrolledWindow">
 	                                            <property name="vexpand">true</property>
 	                                            <child>
@@ -463,7 +501,118 @@
 	                                              </object>
 	                                            </child>
 	                                          </object>
-                                          </property>
+                              </property>
+                            </object>
+                          </child>
+                        </object>
+                      </property>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="AdwViewStackPage">
+                      <property name="name">narration</property>
+                      <property name="title" translatable="yes">Narration</property>
+                      <property name="icon-name">media-playback-start-symbolic</property>
+                      <property name="child">
+                        <object class="GtkScrolledWindow">
+                          <property name="hscrollbar-policy">never</property>
+                          <child>
+                            <object class="AdwBin" id="narration-bin">
+                              <property name="margin-top">12</property>
+                              <property name="margin-bottom">12</property>
+                              <property name="margin-start">12</property>
+                              <property name="margin-end">12</property>
+                              <property name="valign">start</property>
+                            </object>
+                          </child>
+                        </object>
+                      </property>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="AdwViewStackPage">
+                      <property name="name">dictionary</property>
+                      <property name="title" translatable="yes">Dictionary</property>
+                      <property name="icon-name">accessories-dictionary-symbolic</property>
+                      <property name="child">
+                        <object class="EpubReaderDictionaryView" id="dictionary-view"/>
+                      </property>
+                    </object>
+                  </child>
+                  <child>
+                    <object class="AdwViewStackPage">
+                      <property name="name">search</property>
+                      <property name="title" translatable="yes">Find in Book</property>
+                      <property name="icon-name">edit-find-symbolic</property>
+                      <property name="child">
+                        <object class="GtkBox">
+                          <property name="orientation">vertical</property>
+                          <child>
+                            <object class="GtkBox">
+                              <property name="margin-top">6</property>
+                              <property name="margin-bottom">6</property>
+                              <property name="margin-start">6</property>
+                              <property name="margin-end">6</property>
+                              <style><class name="linked"/></style>
+                              <child>
+                                <object class="GtkEntry" id="search-entry">
+                                  <property name="hexpand">True</property>
+                                  <property name="width-chars">8</property>
+                                  <property name="primary-icon-name">edit-find-symbolic</property>
+                                  <property name="secondary-icon-name"></property>
+                                  <property name="placeholder-text" translatable="yes">Find in book…</property>
+                                  <style><class name="search"/></style>
+                                </object>
+                              </child>
+                              <child>
+                                <object class="GtkMenuButton">
+                                  <property name="icon-name">pan-down-symbolic</property>
+                                  <property name="tooltip-text" translatable="yes">Search Options</property>
+                                  <property name="menu-model">search-menu</property>
+                                </object>
+                              </child>
+                            </object>
+                          </child>
+                          <child>
+                            <object class="GtkStack" id="search-stack">
+                              <property name="vexpand">True</property>
+                              <child>
+                                <object class="GtkStackPage">
+                                  <property name="name">prompt</property>
+                                  <property name="child">
+                                    <object class="AdwStatusPage">
+                                      <property name="vexpand">true</property>
+                                      <property name="icon-name">edit-find-symbolic</property>
+                                      <property name="title" translatable="yes">Find in Book</property>
+                                      <property name="description" translatable="yes">Search for words or phrases</property>
+                                      <style><class name="compact"/></style>
+                                    </object>
+                                  </property>
+                                </object>
+                              </child>
+                              <child>
+                                <object class="GtkStackPage">
+                                  <property name="name">empty</property>
+                                  <property name="child">
+                                    <object class="AdwStatusPage">
+                                      <property name="vexpand">true</property>
+                                      <property name="icon-name">edit-find-symbolic</property>
+                                      <property name="title" translatable="yes">No Results Found</property>
+                                      <property name="description" translatable="yes">Try a different search</property>
+                                      <style><class name="compact"/></style>
+                                    </object>
+                                  </property>
+                                </object>
+                              </child>
+                              <child>
+                                <object class="GtkStackPage">
+                                  <property name="name">results</property>
+                                  <property name="child">
+                                    <object class="GtkScrolledWindow">
+                                      <child>
+                                        <object class="EpubReaderSearchView" id="search-view">
+                                          <property name="entry">search-entry</property>
+                                          <style><class name="navigation-sidebar"/></style>
                                         </object>
                                       </child>
                                     </object>
@@ -477,31 +626,12 @@
                     </object>
                   </child>
                   <child>
-                    <object class="GtkStackPage">
-                      <property name="name">search-empty</property>
+                    <object class="AdwViewStackPage">
+                      <property name="name">font</property>
+                      <property name="title" translatable="yes">Font</property>
+                      <property name="icon-name">format-text-rich-symbolic</property>
                       <property name="child">
-                        <object class="AdwStatusPage">
-                          <property name="vexpand">true</property>
-                          <property name="icon-name">edit-find-symbolic</property>
-                          <property name="title" translatable="yes">No Results Found</property>
-                          <property name="description" translatable="yes">Try a different search</property>
-                          <style><class name="compact"/></style>
-                        </object>
-                      </property>
-                    </object>
-                  </child>
-                  <child>
-                    <object class="GtkStackPage">
-                      <property name="name">search</property>
-                      <property name="child">
-                        <object class="GtkScrolledWindow">
-                          <child>
-                            <object class="EpubReaderSearchView" id="search-view">
-                              <property name="entry">search-entry</property>
-                              <style><class name="navigation-sidebar"/></style>
-                            </object>
-                          </child>
-                        </object>
+                        <object class="EpubReaderFontBox" id="font-box"/>
                       </property>
                     </object>
                   </child>

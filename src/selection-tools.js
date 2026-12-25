@@ -1,4 +1,5 @@
 import Gtk from 'gi://Gtk'
+import Adw from 'gi://Adw'
 import Gio from 'gi://Gio'
 import GObject from 'gi://GObject'
 import WebKit from 'gi://WebKit'
@@ -75,21 +76,20 @@ const tools = {
     },
 }
 
-const SelectionToolPopover = GObject.registerClass({
-    GTypeName: 'EpubReaderSelectionToolPopover',
-    Properties: utils.makeParams({
-        'translate-target-language': 'string',
-    }),
-}, class extends Gtk.Popover {
-    #webView = utils.connect(new WebView({
-        settings: new WebKit.Settings({
-            enable_write_console_messages_to_stdout: true,
-            enable_back_forward_navigation_gestures: false,
-            enable_html5_database: false,
-            enable_html5_local_storage: false,
-        }),
-    }), {
-        'decide-policy': (_, decision, type) => {
+const ToolWebView = GObject.registerClass({
+    GTypeName: 'EpubReaderToolWebView',
+}, class extends WebView {
+    constructor(params) {
+        super({
+            settings: new WebKit.Settings({
+                enable_write_console_messages_to_stdout: true,
+                enable_back_forward_navigation_gestures: false,
+                enable_html5_database: false,
+                enable_html5_local_storage: false,
+            }),
+            ...params,
+        })
+        this.connect('decide-policy', (_, decision, type) => {
             switch (type) {
                 case WebKit.PolicyDecisionType.NAVIGATION_ACTION:
                 case WebKit.PolicyDecisionType.NEW_WINDOW_ACTION: {
@@ -101,8 +101,25 @@ const SelectionToolPopover = GObject.registerClass({
                     }
                 }
             }
-        },
-    })
+        })
+        this.set_background_color(new Gdk.RGBA())
+        themeWebView(this)
+    }
+    loadTool(tool, init) {
+        this.loadURI(tool.uri)
+            .then(() => this.opacity = 1)
+            .then(() => this.exec('init', init))
+            .catch(e => console.error(e))
+    }
+})
+
+const SelectionToolPopover = GObject.registerClass({
+    GTypeName: 'EpubReaderSelectionToolPopover',
+    Properties: utils.makeParams({
+        'translate-target-language': 'string',
+    }),
+}, class extends Gtk.Popover {
+    #webView = new ToolWebView()
     constructor(params) {
         super(params)
         utils.bindSettings('viewer', this, ['translate-target-language'])
@@ -111,18 +128,62 @@ const SelectionToolPopover = GObject.registerClass({
             height_request: 300,
         })
         this.child = this.#webView
-        this.#webView.set_background_color(new Gdk.RGBA())
-        themeWebView(this.#webView)
         this.#webView.registerHandler('settings', payload => {
             if (payload.key === 'translate-target-language')
                 this.translate_target_language = payload.value
         })
     }
     loadTool(tool, init) {
-        this.#webView.loadURI(tool.uri)
-            .then(() => this.#webView.opacity = 1)
-            .then(() => this.#webView.exec('init', init))
-            .catch(e => console.error(e))
+        this.#webView.loadTool(tool, init)
+    }
+})
+
+GObject.registerClass({
+    GTypeName: 'EpubReaderDictionaryView',
+}, class extends Gtk.Box {
+    #webView
+    #entry = new Gtk.SearchEntry({
+        placeholder_text: _('Look up a word…'),
+        width_chars: 8,
+        margin_top: 6,
+        margin_bottom: 6,
+        margin_start: 6,
+        margin_end: 6,
+    })
+    #placeholder = new Adw.StatusPage({
+        icon_name: 'accessories-dictionary-symbolic',
+        title: _('Dictionary'),
+        description: _('Definitions are from Wiktionary'),
+        vexpand: true,
+        css_classes: ['compact'],
+    })
+    lang = 'en'
+    constructor(params) {
+        super(params)
+        this.orientation = Gtk.Orientation.VERTICAL
+        this.append(this.#entry)
+        this.append(this.#placeholder)
+        this.#entry.connect('activate', () => this.#lookUp())
+    }
+    focusEntry() {
+        this.#entry.grab_focus()
+    }
+    #lookUp() {
+        const text = this.#entry.text.trim()
+        if (!text) return
+        if (!this.#webView) {
+            this.#webView = new ToolWebView({ vexpand: true })
+            this.remove(this.#placeholder)
+            this.append(this.#webView)
+        }
+        const tool = tools.dictionary
+        this.#webView.loadTool(tool, tool.run(null, { text, lang: this.lang ?? 'en' }))
+    }
+    // see `BookViewer`; web views have to be explicitly destroyed
+    kill() {
+        this.#webView?.unparent()
+        this.#webView?.run_dispose()
+        this.#webView = null
     }
 })
 

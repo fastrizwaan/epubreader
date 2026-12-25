@@ -162,6 +162,40 @@ const ViewPreferencesWindow = GObject.registerClass({
     }
 })
 
+// the most used settings, for the sidebar; see `ViewPreferencesWindow` for the rest
+GObject.registerClass({
+    GTypeName: 'EpubReaderFontBox',
+    Template: pkg.moduleuri('ui/font-box.ui'),
+    InternalChildren: [
+        'default-font', 'override-font', 'default-font-size',
+        'line-height', 'justify', 'hyphenate', 'gap', 'column-spacing',
+        'reset-button',
+    ],
+}, class extends Adw.Bin {
+    setup(fontSettings, viewSettings) {
+        const font = {
+            'default': [this._default_font, 'selected'],
+            'default-size': [this._default_font_size, 'value'],
+        }
+        const view = {
+            'override-font': [this._override_font, 'active'],
+            'line-height': [this._line_height, 'value'],
+            'justify': [this._justify, 'active'],
+            'hyphenate': [this._hyphenate, 'active'],
+            'gap': [this._gap, 'value'],
+            'column-spacing': [this._column_spacing, 'value'],
+        }
+        fontSettings.bindProperties(font)
+        viewSettings.bindProperties(view)
+        this._reset_button.connect('clicked', () => {
+            for (const [name, props] of [['viewer.font', font], ['viewer.view', view]]) {
+                const settings = utils.settings(name)
+                for (const key of Object.keys(props)) settings?.reset(key)
+            }
+        })
+    }
+})
+
 GObject.registerClass({
     GTypeName: 'EpubReaderBookView',
     Signals: {
@@ -555,10 +589,9 @@ export const BookViewer = GObject.registerClass({
         'book-menu-button', 'bookmark-button', 'header-tts-button',
         'view-popover', 'zoom-button',
         'navbar',
-        'library-button', 'pin-button', 'sidebar-stack',
-        'contents-stack', 'contents-stack-switcher',
-        'toc-view',
-        'search-view', 'search-bar', 'search-entry',
+        'library-button', 'app-title', 'contents-stack',
+        'toc-view', 'narration-bin', 'dictionary-view', 'font-box',
+        'search-view', 'search-stack', 'search-entry',
         'annotation-stack', 'annotation-view', 'annotation-search-entry',
         'bookmark-stack', 'bookmark-view',
         'book-info', 'book-cover', 'book-title', 'book-author',
@@ -568,9 +601,12 @@ export const BookViewer = GObject.registerClass({
     #book
     #cover
     #data
+    #narrow = false
+    #updatePinned
     constructor(params) {
         super(params)
-        this._navbar.shareTTSPopover(this._header_tts_button)
+        this._app_title.label = GLib.get_application_name()
+        this._navbar.shareTTS(this._header_tts_button, this._narration_bin)
         utils.connect(this._view, {
             'book-error': (_, x) => this.#onError(x),
             'book-ready': (_, x) => this.#onBookReady(x).catch(e => console.error(e)),
@@ -593,6 +629,7 @@ export const BookViewer = GObject.registerClass({
         utils.bindSettings('viewer', this, ['fold-sidebar', 'highlight-color'])
         this._view.fontSettings.bindSettings('viewer.font')
         this._view.viewSettings.bindSettings('viewer.view')
+        this._font_box.setup(this._view.fontSettings, this._view.viewSettings)
         this._view.webView.connect('notify::zoom-level', webView =>
             this._zoom_button.label = format.percent(webView.zoom_level))
         this._zoom_button.label = format.percent(this._view.webView.zoom_level)
@@ -615,26 +652,19 @@ export const BookViewer = GObject.registerClass({
         this._view.viewSettings.connect('notify::theme', recolorUI)
 
         // sidebar
-        let breakpointApplied
         this._breakpoint_bin.add_breakpoint(utils.connect(new Adw.Breakpoint({
-            // min sidebar width (defaults to 180) + min page width (360) = 540
-            condition: Adw.BreakpointCondition.parse('max-width: 540px'),
+            // min sidebar width (270) + min page width (360) = 630
+            condition: Adw.BreakpointCondition.parse('max-width: 630px'),
         }), {
             'apply': () => {
-                breakpointApplied = true
-                this._flap.collapsed = true
-                this._pin_button.hide()
+                this.#narrow = true
+                this.#updatePinned()
             },
             'unapply': () => {
-                breakpointApplied = false
-                this._flap.collapsed = this.fold_sidebar
-                this._pin_button.show()
+                this.#narrow = false
+                this.#updatePinned()
             },
         }))
-        const setFoldSidebar = () =>
-            this._flap.collapsed = breakpointApplied || this.fold_sidebar
-        this.connect('notify::fold-sidebar', setFoldSidebar)
-        setFoldSidebar()
         this._resize_handle.cursor = Gdk.Cursor.new_from_name('col-resize', null)
         this._resize_handle.add_controller(utils.connect(new Gtk.GestureDrag(), {
             'drag-update': (_, x) => {
@@ -680,8 +710,8 @@ export const BookViewer = GObject.registerClass({
         // search
         this._search_view.getGenerator = params => this._view.search(params)
         utils.connect(this._search_view, {
-            'show-results': () => this._sidebar_stack.visible_child_name = 'search',
-            'no-results': () => this._sidebar_stack.visible_child_name = 'search-empty',
+            'show-results': () => this._search_stack.visible_child_name = 'results',
+            'no-results': () => this._search_stack.visible_child_name = 'empty',
             'clear-results': () => this._view.clearSearch(),
             'show-cfi': (_, cfi) => {
                 this._view.select(cfi)
@@ -689,23 +719,24 @@ export const BookViewer = GObject.registerClass({
             },
         })
         this.insert_action_group('search', this._search_view.actionGroup)
-        this._search_bar.connect_entry(this._search_entry)
-        this._search_bar.connect('notify::search-mode-enabled', () => {
-            this._search_view.reset().catch(e => console.error(e))
-            this._sidebar_stack.visible_child_name = 'main'
-        })
-        this._sidebar_stack.connect('notify::visible-child-name', stack =>
-            this._contents_stack_switcher.visible = stack.visible_child_name === 'main')
         utils.connect(this._search_entry, {
             'activate': this._search_view.doSearch,
-            'changed': entry =>
-                entry.secondary_icon_name = entry.text ? 'edit-clear-symbolic' : '',
+            'changed': entry => {
+                entry.secondary_icon_name = entry.text ? 'edit-clear-symbolic' : ''
+                if (entry.text) return
+                this._search_view.reset().catch(e => console.error(e))
+                this._search_stack.visible_child_name = 'prompt'
+            },
             'icon-release': (entry, pos) =>
                 pos === Gtk.EntryIconPosition.SECONDARY ? entry.text = '' : null,
         })
         this._search_entry.add_controller(utils.addShortcuts({
-            'Escape': () => this._search_bar.search_mode_enabled = false
+            'Escape': () => this.#closeSearch(),
         }))
+        this._contents_stack.connect('notify::visible-child-name', stack => {
+            if (stack.visible_child_name === 'search') this._search_entry.grab_focus()
+            else if (stack.visible_child_name === 'dictionary') this._dictionary_view.focusEntry()
+        })
 
         // navigation
         this._toc_view.connect('go-to-href', (_, href) => {
@@ -790,9 +821,20 @@ export const BookViewer = GObject.registerClass({
                 'toggle-toc', 'toggle-annotations', 'toggle-bookmarks',
                 'preferences', 'help-overlay', 'show-info', 'bookmark',
                 'export-annotations', 'import-annotations',
+                'pin-sidebar', 'unpin-sidebar',
             ],
             props: ['fold-sidebar'],
         })
+        actions.add_action(Gio.PropertyAction.new(
+            'sidebar-page', this._contents_stack, 'visible-child-name'))
+        this.#updatePinned = () => {
+            this._flap.collapsed = this.#narrow || this.fold_sidebar
+            // disabled items are hidden from the menu, so that there's only one
+            actions.lookup_action('pin-sidebar').enabled = !this.#narrow && this.fold_sidebar
+            actions.lookup_action('unpin-sidebar').enabled = !this.#narrow && !this.fold_sidebar
+        }
+        this.connect('notify::fold-sidebar', this.#updatePinned)
+        this.#updatePinned()
         utils.addPropertyActions(Adw.StyleManager.get_default(), ['color-scheme'], actions)
         this.insert_action_group('view', this._view.actionGroup)
         this.insert_action_group('viewer', actions)
@@ -870,6 +912,7 @@ export const BookViewer = GObject.registerClass({
         this._navbar.loadSectionFractions(reader.sectionFractions)
         this._navbar.loadPageList(book.pageList, reader.pageTotal)
         this._navbar.loadLandmarks(book.landmarks)
+        this._dictionary_view.lang = reader.view.language.canonical
         this._navbar.setTTSType(book.media?.duration ? 'media-overlay' : 'tts')
 
         const cover = await this._view.getCover()
@@ -962,8 +1005,8 @@ export const BookViewer = GObject.registerClass({
                 },
                 'search': () => {
                     this._search_entry.text = content
-                    this._search_bar.search_mode_enabled = true
                     this._flap.show_sidebar = true
+                    this._contents_stack.visible_child_name = 'search'
                     this._search_view.doSearch()
                 },
                 'print': () => resolve('print'),
@@ -1070,11 +1113,9 @@ export const BookViewer = GObject.registerClass({
     }
     #toggleSidebarContent(name) {
         if (this._flap.show_sidebar
-            && this._search_bar.search_mode_enabled === false
             && this._contents_stack.visible_child_name === name)
             this._flap.show_sidebar = false
         else {
-            this._search_bar.search_mode_enabled = false
             this._contents_stack.visible_child_name = name
             this._flap.show_sidebar = true
         }
@@ -1083,15 +1124,20 @@ export const BookViewer = GObject.registerClass({
     toggleAnnotations() { this.#toggleSidebarContent('annotations') }
     toggleBookmarks() { this.#toggleSidebarContent('bookmarks') }
     toggleSearch() {
-        const bar = this._search_bar
-        if (this._search_entry.has_focus)
-            bar.search_mode_enabled = false
+        // the focus is actually on the `GtkText` inside the entry
+        if (this.root.get_focus()?.is_ancestor(this._search_entry)) this.#closeSearch()
         else {
-            bar.search_mode_enabled = true
             this._flap.show_sidebar = true
+            this._contents_stack.visible_child_name = 'search'
             this._search_entry.grab_focus()
         }
     }
+    #closeSearch() {
+        this._search_entry.text = ''
+        this._contents_stack.visible_child_name = 'toc'
+    }
+    pinSidebar() { this.fold_sidebar = false }
+    unpinSidebar() { this.fold_sidebar = true }
     showLocation() {
         this._navbar.showLocation()
     }
@@ -1127,6 +1173,7 @@ export const BookViewer = GObject.registerClass({
         // window after it's gone, which can crash the app
         super.vfunc_unroot()
         this._navbar.tts_box.kill()
+        this._dictionary_view.kill()
         this._view.viewSettings.unbindSettings()
         this._view.fontSettings.unbindSettings()
         if (this.#data) {

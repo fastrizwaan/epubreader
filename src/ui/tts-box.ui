@@ -67,7 +67,7 @@
       <child>
         <object class="GtkScale" id="tts-rate-scale">
           <property name="draw-value">False</property>
-          <property name="width-request">200</property>
+          <property name="width-request">100</property>
           <property name="hexpand">True</property>
           <property name="adjustment">
             <object class="GtkAdjustment">

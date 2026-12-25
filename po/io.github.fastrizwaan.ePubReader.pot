@@ -1332,3 +1332,39 @@ msgstr ""
 #: src/ui/view-preferences-window.ui
 msgid "Used instead of margins when a column width is selected in the view menu"
 msgstr ""
+
+#: src/ui/book-viewer.ui
+msgid "Unpin Sidebar"
+msgstr ""
+
+#: src/ui/book-viewer.ui
+msgid "Find in Book"
+msgstr ""
+
+#: src/ui/book-viewer.ui
+msgid "Search Options"
+msgstr ""
+
+#: src/ui/book-viewer.ui
+msgid "Search for words or phrases"
+msgstr ""
+
+#: src/ui/font-box.ui
+msgid "More Settings…"
+msgstr ""
+
+#: src/ui/font-box.ui
+msgid "Reset to Defaults"
+msgstr ""
+
+#: src/ui/font-box.ui
+msgid "Reset the settings on this page"
+msgstr ""
+
+#: src/selection-tools.js
+msgid "Look up a word…"
+msgstr ""
+
+#: src/selection-tools.js
+msgid "Definitions are from Wiktionary"
+msgstr ""

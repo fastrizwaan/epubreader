@@ -49,6 +49,8 @@ const wiktionary = (word, language, languageName) => {
                 const ol = document.createElement('ol')
                 main.append(h2, ol)
                 for (const { definition, examples } of definitions) {
+                    // some are empty
+                    if (!definition) continue
                     const li = document.createElement('li')
                     li.innerHTML = definition
                     ol.append(li)

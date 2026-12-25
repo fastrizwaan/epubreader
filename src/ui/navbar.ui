@@ -93,6 +93,7 @@
       <style><class name="image-button"/></style>
       <property name="popover">
         <object class="GtkPopover" id="tts-popover">
+          <property name="width-request">300</property>
           <child>
             <object class="GtkStack" id="tts-stack">
               <property name="hhomogeneous">False</property>

@@ -232,20 +232,37 @@ GObject.registerClass({
         this.emit('opened')
         this._location_button.popup()
     }
-    // a popover can only belong to one button, so move it to the one being clicked
-    shareTTSPopover(button) {
+    // the controls are in the sidebar, except when the popover is being shown;
+    // also, a popover can only belong to one button, so move it to the one
+    // being clicked
+    shareTTS(button, bin) {
         const popover = this._tts_popover
+        const stack = this._tts_stack
+        const moveToSidebar = () => {
+            if (popover.child !== stack) return
+            popover.default_widget = null
+            popover.child = null
+            bin.child = stack
+        }
+        const moveToPopover = () => {
+            if (popover.child === stack) return
+            bin.child = null
+            popover.child = stack
+            popover.default_widget = stack.visible_child.defaultWidget
+        }
         const buttons = [this._tts_button, button]
         for (const button of buttons) button.set_create_popup_func(() => {
+            moveToPopover()
             if (button.popover === popover) return
             for (const other of buttons) if (other !== button) other.popover = null
             button.popover = popover
         })
+        popover.connect('closed', moveToSidebar)
+        moveToSidebar()
     }
     get ttsBox() { return this._tts_box }
     get mediaOverlayBox() { return this._media_overlay_box }
     setTTSType(name) {
         this._tts_stack.visible_child_name = name
-        this._tts_popover.default_widget = this._tts_stack.visible_child.defaultWidget
     }
 })

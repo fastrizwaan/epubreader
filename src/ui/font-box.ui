@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?><interface>
+<template class="EpubReaderFontBox" parent="AdwBin">
+  <child>
+    <object class="GtkScrolledWindow">
+      <property name="hscrollbar-policy">never</property>
+      <property name="vexpand">True</property>
+      <child>
+        <object class="GtkBox">
+          <property name="orientation">vertical</property>
+          <property name="spacing">18</property>
+          <property name="margin-top">6</property>
+          <property name="margin-bottom">12</property>
+          <property name="margin-start">12</property>
+          <property name="margin-end">12</property>
+          <child>
+            <object class="AdwPreferencesGroup">
+              <property name="title" translatable="yes">Font</property>
+              <child>
+                <object class="AdwComboRow" id="default-font">
+                  <property name="title" translatable="yes">Default Font</property>
+                  <property name="model">
+                    <object class="GtkStringList">
+                      <items>
+                        <item translatable="yes">Serif</item>
+                        <item translatable="yes">Sans-serif</item>
+                      </items>
+                    </object>
+                  </property>
+                </object>
+              </child>
+              <child>
+                <object class="AdwSwitchRow" id="override-font">
+                  <property name="title" translatable="yes">Override Publisher Font</property>
+                </object>
+              </child>
+              <child>
+                <object class="AdwSpinRow" id="default-font-size">
+                  <property name="title" translatable="yes">Font Size</property>
+                  <property name="adjustment">
+                    <object class="GtkAdjustment">
+                      <property name="lower">1</property>
+                      <property name="upper">72</property>
+                      <property name="step-increment">1</property>
+                      <property name="page-increment">1</property>
+                    </object>
+                  </property>
+                </object>
+              </child>
+            </object>
+          </child>
+          <child>
+            <object class="AdwPreferencesGroup">
+              <property name="title" translatable="yes">Paragraph</property>
+              <child>
+                <object class="AdwSpinRow" id="line-height">
+                  <property name="title" translatable="yes">Line Height</property>
+                  <property name="digits">2</property>
+                  <property name="adjustment">
+                    <object class="GtkAdjustment">
+                      <property name="lower">1</property>
+                      <property name="upper">3</property>
+                      <property name="step-increment">0.05</property>
+                      <property name="page-increment">0.1</property>
+                    </object>
+                  </property>
+                </object>
+              </child>
+              <child>
+                <object class="AdwSwitchRow" id="justify">
+                  <property name="title" translatable="yes">Full Justification</property>
+                </object>
+              </child>
+              <child>
+                <object class="AdwSwitchRow" id="hyphenate">
+                  <property name="title" translatable="yes">Hyphenation</property>
+                </object>
+              </child>
+            </object>
+          </child>
+          <child>
+            <object class="AdwPreferencesGroup">
+              <property name="title" translatable="yes">Page</property>
+              <child>
+                <object class="AdwSpinRow" id="gap">
+                  <property name="title" translatable="yes">Margins</property>
+                  <property name="digits">2</property>
+                  <property name="adjustment">
+                    <object class="GtkAdjustment">
+                      <property name="lower">0</property>
+                      <property name="upper">0.5</property>
+                      <property name="step-increment">0.01</property>
+                      <property name="page-increment">0.01</property>
+                    </object>
+                  </property>
+                </object>
+              </child>
+              <child>
+                <object class="AdwSpinRow" id="column-spacing">
+                  <property name="title" translatable="yes">Column Spacing</property>
+                  <property name="adjustment">
+                    <object class="GtkAdjustment">
+                      <property name="lower">0</property>
+                      <property name="upper">200</property>
+                      <property name="step-increment">5</property>
+                      <property name="page-increment">10</property>
+                    </object>
+                  </property>
+                </object>
+              </child>
+            </object>
+          </child>
+          <child>
+            <object class="GtkButton">
+              <property name="action-name">viewer.preferences</property>
+              <property name="halign">center</property>
+              <property name="label" translatable="yes">More Settings…</property>
+              <style><class name="pill"/></style>
+            </object>
+          </child>
+          <child>
+            <object class="GtkButton" id="reset-button">
+              <property name="halign">center</property>
+              <property name="label" translatable="yes">Reset to Defaults</property>
+              <property name="tooltip-text" translatable="yes">Reset the settings on this page</property>
+              <style><class name="pill"/><class name="destructive-action"/></style>
+            </object>
+          </child>
+        </object>
+      </child>
+    </object>
+  </child>
+</template>
+</interface>
